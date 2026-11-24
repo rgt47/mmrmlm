@@ -18,3 +18,6 @@ renv/staging/
 # file, so a stray package there breaks any environment that does
 # not have it (this broke Render Reports CI in a sibling repo).
 analysis/report/cache/
+
+# LaTeX and build logs
+*.log
