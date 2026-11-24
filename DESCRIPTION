@@ -12,6 +12,7 @@ Suggests:
     here,
     kableExtra,
     knitr,
+    mmrm,
     nlme,
     rmarkdown,
     rprojroot,

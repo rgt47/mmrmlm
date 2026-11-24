@@ -1,5 +1,5 @@
 ---
-title: "When Do Random Effects Models Reduce to
+title: "When Do Joint and Random-Effects Models Reduce to
   Fixed-Effect Alternatives? Conditions for
   Equivalence in Longitudinal Clinical Trials"
 author: "Ronald G. Thomas, Ph.D.\\thanks{Wertheim School of Public Health, UCSD; ORCID: 0000-0003-1686-4965}"
@@ -33,31 +33,36 @@ abstract: |
   Mixed models for repeated measures (MMRM) are the default
   primary analysis for continuous longitudinal endpoints in
   clinical trials. However, their variance-component machinery
-  is often opaque to collaborators. We synthesize and verify, by
-  Monte Carlo simulation, two settings in which a random-effects
-  or joint model reduces to a simpler fixed-effect analysis. In
-  a two-timepoint pre-post design with complete data, an
-  unstructured-covariance MMRM and an ANCOVA conditioning on
-  baseline yield algebraically identical treatment-effect point
-  estimates. We give a short proof and confirm it by simulation
-  across a $3 \times 3$ grid of correlation and variance-ratio
-  values. In a three-timepoint design with a slope-only random
-  effect and no random intercept, we show that a per-subject
-  mean-change estimator remains within half a percent of a
-  random-slopes linear mixed model's standard error across the
-  full simulated range of between-subject slope variability. This
-  is a design-specific finding, and we contrast it with an
-  earlier, non-reproducible version of this simulation that
-  reported divergence traceable to a data-generating/fitted-model
-  mismatch. We report both settings under a common Wald reference
-  distribution with Monte Carlo standard errors per Morris,
-  White, and Crowther (2019), and we state explicitly the
-  conditions under which the simpler analysis is exact,
-  approximate, or inadequate. This paper does not claim new
-  theory. Its contribution is a single accessible account, with
-  simulation-verified thresholds and decision guidance, for the
-  applied statistician deciding when the mixed-model apparatus
-  earns its complexity.
+  is often opaque to collaborators. We give an accessible
+  account of two settings in which a joint or random-effects
+  model reduces exactly to a simpler fixed-effect analysis. In
+  a two-timepoint pre-post design with complete data, a
+  baseline-constrained, unstructured-covariance MMRM and an
+  ANCOVA on baseline give identical treatment-effect point
+  estimates. The identity follows from a factorization of the
+  likelihood and holds under both maximum likelihood and REML.
+  The model-based standard errors differ. The MMRM standard
+  error is systematically smaller, by about 1.7% at 30 subjects
+  per arm, and we give the source of the gap. In a
+  three-timepoint design, the visits are equally spaced, the
+  data are complete, and each subject has a random slope. There,
+  a per-subject mean-change estimator and a random-slopes mixed
+  model also give identical point estimates. This follows from Zyskind's condition for
+  generalized and ordinary least squares to coincide. As a
+  result, no efficiency gain for the mixed model is possible in
+  that design. Monte Carlo simulations, with Monte Carlo
+  standard errors per Morris, White, and Crowther (2019),
+  confirm both identities and describe standard error,
+  coverage, and power. A small-sample study shows that the
+  ANCOVA $t$ interval keeps close to nominal coverage at 10
+  subjects per arm. The MMRM interval undercovers, even with a
+  Kenward-Roger correction. This paper
+  does not claim new theory. Its contribution is a single
+  accessible account of when, and why, the simpler analysis is
+  exact.
+
+  **Keywords:** MMRM; ANCOVA; mixed models; longitudinal data;
+  clinical trials; equivalence; Monte Carlo simulation.
 ---
 
 ```{r setup, include=FALSE, echo=FALSE}
@@ -112,9 +117,6 @@ set.seed(20260417)
 
 # Introduction
 
-**Keywords:** MMRM; ANCOVA; mixed models; longitudinal data;
-clinical trials; equivalence; Monte Carlo simulation.
-
 ## The practical problem
 
 In clinical trials with repeated measurements, mixed
@@ -122,119 +124,128 @@ models for repeated measures (MMRM) and random
 effects models have become the standard analytic
 approach [@mallinckrodt2001type;
 @mallinckrodt2008recommendations]. These models
-accommodate within-subject correlation, and they
-handle incomplete data under the missing-at-random
-assumption while providing flexible covariance
-structures. Unfortunately, they also impose a
-substantial interpretive burden on collaborators
-unfamiliar with the statistical machinery of variance
-components, restricted maximum likelihood estimation,
-and covariance parameterization.
+accommodate within-subject correlation. They handle
+incomplete data under the missing-at-random
+assumption, and they allow flexible covariance
+structures. Unfortunately, they also place a
+substantial interpretive burden on collaborators.
+Many collaborators are unfamiliar with variance
+components, restricted maximum likelihood
+estimation, and covariance parameterization.
 
 A natural question arises here. Under what conditions
-does the random effects model reduce to, or closely
-approximate, a simpler fixed-effect analysis that
-would be more accessible to the statistical
-practitioner? If such conditions can be identified,
-the simpler model offers an intuitive bridge to the
-same inferences. It also spares the analyst from
-invoking a complex apparatus when it is not strictly
-necessary.
+does the random effects model reduce to a simpler
+fixed-effect analysis, or closely approximate one?
+The simpler analysis would be more accessible to the
+statistical practitioner. If such conditions can be
+identified, the simpler model offers an intuitive
+bridge to the same inferences. It also spares the
+analyst a complex apparatus when that apparatus is
+not strictly necessary.
 
 ## Foundational results
 
 The relationship between random effects and
 fixed-effect analyses has been broached from several
-angles. @brogan1980comparative showed that in a
-two-group pretest-posttest design, the
+angles. @brogan1980comparative showed that the
 repeated-measures ANOVA subsumes the difference-score
-$t$-test. That is, the interaction $F$-statistic
-equals the square of the two-sample $t$-test on
-difference scores. The difference-score analysis
-requires fewer assumptions (homogeneous variance of
-differences and normally distributed errors) than
-the full repeated-measures model, which requires
-equal variance-covariance matrices across groups.
-This algebraic embedding demonstrates that when the
-research question concerns only whether treatment
-groups differ in their pre-to-post change, the
-simpler analysis is not merely an approximation. It
-is arithmetically identical to a component of the
-more elaborate model.
+$t$-test in a two-group pretest-posttest design.
+That is, the interaction $F$-statistic equals the
+square of the two-sample $t$-test on difference
+scores. The difference-score analysis makes fewer
+assumptions about the covariance. It needs only a
+homogeneous variance of the differences and normally
+distributed errors. It does not, however, adjust for
+baseline. The full repeated-measures model, by
+contrast, requires equal variance-covariance matrices
+across groups. This
+algebraic embedding shows something useful. Suppose
+the research question concerns only whether
+treatment groups differ in their pre-to-post change.
+Then the simpler analysis is not merely an
+approximation. It is arithmetically identical to a
+component of the more elaborate model.
+
+@crager1987analysis treated the analysis of
+covariance in parallel-group trials with
+pretreatment baselines. @yang2001efficiency gave an
+efficiency study of several estimators of the
+treatment effect in the pretest-posttest trial. Both
+are close in spirit to Setting 1 below.
 
 @laird1982random introduced the general framework
-for random-effects models in longitudinal data, a
-framework that has since become ubiquitous. In their
+for random-effects models in longitudinal data. That
+framework has since become ubiquitous. In their
 formulation, the random effects induce a structured
 variance-covariance matrix on the marginal
-distribution of the observed data. The key insight
-for our purposes is that when this marginal
+distribution of the observed data. The key point for
+our purposes concerns the case where this marginal
 covariance is left unconstrained, as in the
-unstructured covariance MMRM, the random effects
-become a computational device rather than a
+unstructured covariance MMRM. In that case the random
+effects become a computational device rather than a
 substantive modeling choice.
 
 ## The Frost-Kenward-Fox observation
 
-@frost2008optimizing established a methodological
-framework for comparing conventional and run-in trial
-designs using linear mixed models. In their treatment
-of the two-timepoint case, they showed that the
-Laird-Ware random-intercept formulation, treating
-baseline and follow-up as correlated outcomes (their
-equation 8), yields identical point estimates and
-very similar standard errors to the analysis of
-covariance model that conditions on baseline (their
-equation 6). This near-equivalence holds provided the
-variance-covariance matrix is unconstrained and
-$\sigma_{12} < \sigma_1^2$ and
-$\sigma_1^2 = \sigma_2^2$. That is, marginal variances
-are homogeneous and the correlation is positive but
-not perfect. The result builds on @lee1974note, who
+@frost2008optimizing established a framework for
+comparing conventional and run-in trial designs with
+linear mixed models. They also treated the
+two-timepoint case. There, the Laird-Ware
+random-intercept formulation treats baseline and
+follow-up as correlated outcomes (their equation 8).
+They showed that this formulation gives identical
+point estimates to the analysis of covariance model
+that conditions on baseline (their equation 6). The
+standard errors are very similar. Appendix A shows that the point-estimate
+identity needs no restriction on the $2 \times 2$
+covariance matrix. In particular, it does not need
+equal variances at the two visits. The result builds
+on @lee1974note. Lee
 showed that Rao's reduction of the
 @potthoff1964generalized generalized MANOVA model
-yields estimators identical to those from an analysis
+gives estimators identical to those from an analysis
 of covariance.
 
 ## Constrained longitudinal data analysis
 
 @liang2000longitudinal formalized the constrained
-longitudinal data analysis (cLDA), in which baseline
-is included in the response vector and the model
+longitudinal data analysis (cLDA). In cLDA, baseline
+is included in the response vector. The model also
 constrains the two treatment groups to share a common
-baseline mean, a consequence of randomization.
+baseline mean, as randomization implies.
 @liu2009baseline compared cLDA to the longitudinal
 ANCOVA model and showed two things. First, with
 complete data, the treatment effect estimates are
-effectively identical, though the cLDA standard
-errors are marginally smaller. Second, with missing
-baseline data, cLDA is more efficient because it can
-borrow information from the observed outcome model to
-impute baseline values implicitly under the
+effectively identical. The cLDA standard errors are
+marginally smaller. Second, with missing baseline
+data, cLDA is more efficient. The reason is that it
+can borrow information from the observed outcome
+model. In effect it imputes baseline values under the
 missing-at-random assumption. @lu2009sample derived
-sample-size formulae for cLDA, and @lu2010efficiency
-provided a formal efficiency comparison of cLDA
-versus longitudinal ANCOVA, quantifying the power
-gain as a function of the proportion of missing
+sample-size formulae for cLDA. @lu2010efficiency gave
+a formal efficiency comparison of cLDA and
+longitudinal ANCOVA. That comparison expresses the
+power gain as a function of the proportion of missing
 baselines.
 
 ## The role of summary statistics
 
-An alternative thread, developed by
-@frison1992repeated and @frison1997linearly,
-advocates analyzing repeated measures through summary
-statistics, typically the mean post-baseline value or
-a fitted slope for each subject, followed by a
-between-group comparison of these summaries.
-@senn2000repeated extended this approach, showing
-that summary-statistic methods can be viewed as
-special cases of the general mixed model when the
+An alternative thread comes from @frison1992repeated
+and @frison1997linearly. They advocate analyzing
+repeated measures through summary statistics. The
+usual summary is the mean post-baseline value or a
+fitted slope for each subject. The groups are then
+compared on these summaries. @senn2000repeated
+extended this approach. They showed that
+summary-statistic methods can be viewed as special
+cases of the general mixed model. This holds when the
 within-subject covariance is compound symmetric.
-@senn2006change provided an influential clarification
-of the debate between change-score analysis and
-ANCOVA. He demonstrated that ANCOVA does not require
-baseline balance for unbiasedness and that the common
-slope assumption is testable and often reasonable.
+@senn2006change gave an influential clarification of
+the debate between change-score analysis and ANCOVA.
+He showed that ANCOVA does not require baseline
+balance for unbiasedness. He also showed that the
+common slope assumption is testable and often
+reasonable.
 
 ## Modern MMRM practice
 
@@ -242,58 +253,70 @@ In contemporary pharmaceutical practice, MMRM with
 unstructured covariance has become the de facto
 primary analysis for continuous outcomes
 [@mallinckrodt2001type;
-@mallinckrodt2008recommendations]. @sullivan2022mmrm
-showed that MMRM achieves power gains over
+@mallinckrodt2008recommendations]. @schuler2022mmrm
+argued that MMRM is assured a power gain over
 complete-case ANCOVA only when time-by-covariate
 interactions are included. Without these
 interactions, ANCOVA can in fact be more powerful.
-@wang2024improving proposed augmented MMRM estimators
-that improve robustness against model
-misspecification. @kenward1997small provided the
-small-sample degrees-of-freedom correction that makes
-MMRM valid in trials with modest sample sizes, a
-correction that is essential for the settings where
-the random-effects and fixed-effect models are most
-likely to be practically interchangeable.
+@wang2024improving proposed
+augmented MMRM estimators. These improve robustness
+against model misspecification. @kenward1997small
+gave the small-sample degrees-of-freedom correction
+that makes MMRM valid in trials of modest size. This
+correction is essential in the settings of interest
+here. Those are the settings where the random-effects
+and fixed-effect models are most likely to be
+interchangeable in practice. The `mmrm` R package
+[@sabanesbove2026mmrm] now provides Kenward-Roger and
+Satterthwaite adjustments for this model. The ICH
+E9(R1) addendum [@ich2019e9r1] asks that the analysis
+be aligned with a stated estimand. Here the estimand
+is the treatment effect at follow-up (Setting 1) or on
+the rate of change (Setting 2). In both settings the
+data are complete, so no intercurrent-event strategy
+is needed.
 
-Textbook treatments of these relationships can be
-found in @fitzmaurice2011applied,
-@verbeke2000linear, and @diggle2002analysis.
-@coffman2016condition provided a recent tutorial
-contrasting conditional and marginal approaches to
-analyzing change in randomized trials.
+Textbook treatments of these relationships appear in
+@fitzmaurice2011applied, @verbeke2000linear, and
+@diggle2002analysis. @coffman2016condition gave a
+recent tutorial on analyzing change in randomized
+trials. It contrasts conditional and marginal
+approaches. @twisk2018different compared several
+ways of estimating the treatment effect in
+randomized trials with a baseline measurement.
 
 ## Present study
 
-We begin with the aim of the paper. We investigate,
-through analytic argument and Monte Carlo simulation,
-the conditions under which random effects models for
-two-group longitudinal designs reduce exactly or
-approximately to fixed-effect alternatives. We
-consider two settings, both implemented and simulated
-in this paper:
+We begin with the aim of the paper. We shall examine
+when joint (marginal) and random-effects models for
+two-group longitudinal designs reduce to fixed-effect
+alternatives. Our tools are analytic argument and
+Monte Carlo simulation. We consider two settings,
+both implemented and simulated in this paper:
 
-1. **Two-timepoint (pre-post) designs:** MMRM with
-   unstructured $2 \times 2$ covariance versus ANCOVA
-   with baseline as covariate.
-2. **Three-timepoint designs with random slopes:**
-   the Frost-Kenward-Fox setting where the ratio of
-   between-subject variability to measurement error
-   governs the degree of equivalence.
+1. **Two-timepoint (pre-post) designs:** a joint MMRM
+   with unstructured $2 \times 2$ covariance versus
+   ANCOVA with baseline as covariate. This setting
+   has no random effects.
+2. **Three-timepoint designs with random slopes:** a
+   per-subject summary statistic versus a
+   random-slopes mixed model, with equally spaced
+   visits and complete data.
 
-A third setting surveyed in the literature review
-above, constrained longitudinal data analysis (cLDA)
-versus longitudinal ANCOVA [@liang2000longitudinal;
-@liu2009baseline; @lu2010efficiency], is discussed on
-the basis of the cited published results only. We do
-not implement or simulate a cLDA model in this paper,
-and no cLDA claim below rests on evidence generated
-here (see Discussion and Future research). For each
-of the two implemented settings, we identify the
-parameter configurations under which the simpler
-model provides equivalent or near-equivalent
-inference, and we quantify the discrepancy when
-conditions are not met.
+The literature review above also surveyed a third
+setting. That setting is constrained longitudinal
+data analysis (cLDA) versus longitudinal ANCOVA
+[@liang2000longitudinal; @liu2009baseline;
+@lu2010efficiency]. We discuss it on the basis of the
+cited published results only. We do not implement or
+simulate a cLDA model in this paper. As a result, no
+cLDA claim below rests on evidence generated here
+(see Discussion and Future research). In each
+implemented setting the two point estimates are
+identical in every data set. We state each identity
+and explain why it holds. We then use simulation to
+describe how the standard errors, coverage, and power
+of the two analyses compare.
 
 \FloatBarrier
 
@@ -303,24 +326,29 @@ conditions are not met.
 
 Following Morris, White, and Crowther [-@morris2019using]:
 
-- **Aims.** Establish when ANCOVA and an unstructured-covariance
-  MMRM produce identical inference (Setting 1, two timepoints) and
-  when a summary-statistic mean-change estimator and a random-slopes
-  LME produce identical inference (Setting 2, three timepoints).
+- **Aims.** Confirm the point-estimate identities of Settings 1
+  and 2, and compare the standard errors, coverage, and power of
+  the simpler and the more complex analysis.
 - **Data-generating mechanisms.** Two settings, detailed below.
   Setting 1 varies $\rho \in \{0.3, 0.6, 0.9\}$ and
-  $\sigma_2 / \sigma_1 \in \{0.5, 1.0, 2.0\}$ factorially. Setting
-  2 varies $\sigma_b \in \{0.5, 2, 8\}$.
+  $\sigma_2 / \sigma_1 \in \{0.5, 1.0, 2.0\}$ factorially, with
+  $n = 30$ per arm. A small-sample add-on fixes $\rho = 0.6$ and
+  $\sigma_2 = \sigma_1$ and varies $n \in \{10, 15, 30\}$ per arm.
+  Setting 2 varies $\sigma_b \in \{0.5, 2, 8\}$.
 - **Estimands.** The treatment effect $\gamma$ at follow-up
   (Setting 1) and the linear-trend interaction (Setting 2).
 - **Methods.** Setting 1: ANCOVA via `lm` and MMRM via `nlme::gls`
-  with unstructured covariance. Setting 2: per-subject mean-change
-  ANOVA via `lm` and random-slopes LME via `nlme::lme`.
+  with unstructured covariance. The add-on also uses ANCOVA with a
+  $t_{n-3}$ reference and MMRM via `mmrm::mmrm` with Kenward-Roger
+  SEs and df. Setting 2: per-subject mean-change ANOVA via `lm` and
+  random-slopes LME via `nlme::lme`.
 - **Performance measures.** Mean estimate, mean model SE, empirical
   SE, power, and coverage, each with Monte Carlo SEs per Morris
   Table 6. For coverage MCSE $\leq 0.5$ pp at 0.95,
   $n_{\mathrm{sims}} \geq 1{,}900$; $n_{\mathrm{sims}} = 2{,}000$
-  is adequate.
+  is adequate. The between-method SE comparison is paired within
+  each replication. Its MCSE is therefore much smaller than the
+  unpaired MCSEs in the tables.
 
 ## Setting 1: two-timepoint pre-post design
 
@@ -334,13 +362,13 @@ covariance-pattern model in the clinical-trials
 literature [@mallinckrodt2001type]. However, the
 comparison in this section is properly framed as joint
 (marginal) versus conditional modeling of the same
-two-timepoint data, not as random-effects versus
-fixed-effects modeling. Setting 2 below is the setting
-where genuine random effects are involved.
+two-timepoint data. It is not a comparison of
+random-effects and fixed-effects modeling. Genuine
+random effects appear only in Setting 2 below.
 
-Consider a two-group randomized trial where subject
-$i$ in group $g_i \in \{0, 1\}$ is measured at
-baseline ($Y_{i0}$) and follow-up ($Y_{i1}$). The
+Consider a two-group randomized trial. Subject $i$ is
+in group $g_i \in \{0, 1\}$. Each subject is measured
+at baseline ($Y_{i0}$) and follow-up ($Y_{i1}$). The
 data-generating model is:
 
 $$
@@ -375,14 +403,16 @@ slope.
 
 ### MMRM model
 
-Fit both timepoints as outcomes with an unstructured
-$2 \times 2$ covariance and a **baseline-constrained**
-mean structure: the treatment group enters only through
-an interaction with the follow-up visit indicator, so the
-baseline mean is the same for both groups by construction
-(no treatment main effect at baseline). With $\mathrm{time}_j
-\in \{0, 1\}$ indexing visit and $\mathrm{grp\_post}_i =
-g_i \cdot \mathbb{1}(\mathrm{time}_j = 1)$:
+We fit both timepoints as outcomes with an
+unstructured $2 \times 2$ covariance. The mean
+structure is **baseline-constrained**. That is, the
+treatment group enters only through an interaction
+with the follow-up visit indicator. As a result, the
+baseline mean is the same for both groups by
+construction (no treatment main effect at baseline).
+Let $\mathrm{time}_j \in \{0, 1\}$ index visit, and
+let $\mathrm{grp\_post}_i = g_i \cdot
+\mathbb{1}(\mathrm{time}_j = 1)$. In symbols,
 
 $$
 Y_{ij} \sim
@@ -391,38 +421,28 @@ Y_{ij} \sim
 \qquad j \in \{0, 1\}
 $$
 
-with $\hat{\mathbf{\Sigma}}$ estimated without
-constraints and $\eta_j$ a visit-specific intercept
-common to both groups. This is the standard
-clinical-trial MMRM convention, since no treatment
-effect is modeled at a pre-randomization baseline
-visit, and, as shown below, it is the specification
-under which the MMRM point estimate is algebraically
-identical to ANCOVA. A fully unconstrained
-"cell-means" alternative, in which each of the four
-time-by-group cells gets its own free mean
-($\mu_{0,0}, \mu_{0,1}, \mu_{1,0}, \mu_{1,1}$, with
-the follow-up contrast taken as $\hat\mu_{1,1} -
-\hat\mu_{1,0}$), does **not** achieve this identity.
-For a saturated per-group mean model, GLS reduces to
-the sample mean vector for any covariance structure, a
-standard growth-curve/SUR result, so that contrast
-reduces to the raw, baseline-unadjusted follow-up
-group difference. We verified this discrepancy
-numerically before adopting the baseline-constrained
-specification used throughout this paper (Appendix A;
-`inst/tinytest/test_sim_kernels.R`).
+where $\hat{\mathbf{\Sigma}}$ is estimated without
+constraints and $\eta_j$ is a visit-specific
+intercept common to both groups. This is the standard
+clinical-trial MMRM convention. No treatment effect is
+modeled at a pre-randomization baseline visit. As
+shown below, it is also the specification under which
+the MMRM point estimate is algebraically identical to
+ANCOVA. A common specification error is to give each
+of the four time-by-group cells its own free mean.
+That saturated mean model returns the raw,
+baseline-unadjusted follow-up difference. As a
+result, it does not reproduce ANCOVA (Appendix A).
 
-### Extracting the treatment contrast from
-MMRM coefficients
+### Extracting the treatment contrast from MMRM coefficients
 
-When the MMRM is fitted as `gls(y ~ time_f + grp_post,
-...)` (where `time_f` is a two-level visit factor and
-`grp_post` is the group-by-follow-up interaction
-defined above), the coefficient on `grp_post` directly
-estimates the treatment effect at follow-up. No
-separate contrast computation is needed, which mirrors
-the extraction for Setting 2 below:
+Suppose the MMRM is fitted as `gls(y ~ time_f +
+grp_post, ...)`. Here `time_f` is a two-level visit
+factor and `grp_post` is the group-by-follow-up
+interaction defined above. Then the coefficient on
+`grp_post` directly estimates the treatment effect at
+follow-up. No separate contrast computation is needed.
+This mirrors the extraction for Setting 2 below:
 
 $$
 \hat{\gamma}_{\mathrm{MMRM}} =
@@ -432,84 +452,67 @@ $$
 \texttt{"Std.Error"}]
 $$
 
-An earlier draft used the free four-parameter cell-means
-model above with an explicit contrast vector
-$\mathbf{L} = (0, 0, -1, 1)'$:
-
-$$
-\hat{\mathbf{\beta}} = \begin{pmatrix}
-\hat{\mu}_{00} \\ \hat{\mu}_{01} \\
-\hat{\mu}_{10} \\ \hat{\mu}_{11}
-\end{pmatrix}, \qquad
-\hat{\gamma}_{\mathrm{MMRM}}^{(\mathrm{unconstrained})} =
-\mathbf{L}'\hat{\mathbf{\beta}}, \quad
-\mathbf{L} = (0, 0, -1, 1)'.
-$$
-
-As noted above, this unconstrained contrast reduces to
-the raw follow-up group difference and is **not** used
-in the simulations reported below. It is shown only to
-document, and warn against, the specification error it
-represents. The baseline-constrained model in the
-previous subsection is used throughout.
-
 ### Algebraic equivalence
 
-We now state the key result, implicit in @lee1974note
-and @frost2008optimizing: the GLS estimate of the
-group difference at follow-up from the
-baseline-constrained MMRM can be written as:
+We now state the key result. It is implicit in
+@lee1974note and @frost2008optimizing. We write
+$\bar{Y}_{gj}$ for the sample mean in group $g$ at
+time $j$. For a given covariance matrix, the GLS
+estimate from the baseline-constrained MMRM is
 
 $$
 \hat{\gamma}_{\mathrm{MMRM}} =
-(\bar{Y}_{1 \cdot 1} - \bar{Y}_{1 \cdot 0}) -
-\hat{r}\,(\bar{Y}_{0 \cdot 1} - \bar{Y}_{0 \cdot 0})
+(\bar{Y}_{11} - \bar{Y}_{01}) -
+\hat{r}\,(\bar{Y}_{10} - \bar{Y}_{00}),
 $$
 
 where $\hat{r} = \hat{\sigma}_{12}/\hat{\sigma}_1^2$
 is the estimated regression of follow-up on baseline.
-We now show that this coincides with the ANCOVA point
-estimate exactly, and we state precisely which second
-moments coincide and which do not. A proof sketch is
-given in Appendix A.
+That is, the follow-up difference is adjusted by
+$\hat r$ times the chance baseline difference. ANCOVA
+has the same form with the pooled within-group slope
+$\hat{\phi} = S_{12}/S_{11}$ in place of $\hat r$.
 
-**Point-estimate identity (exact).** For balanced
-groups of size $n_0 = n_1 = n/2$ with cell means
-$\bar{Y}_{g \cdot j}$, GLS with an unstructured $2
-\times 2$ working covariance is equivalent to two
-separate OLS fits, one per group, of $Y_{i1}$ on
-$Y_{i0}$ with a common slope constrained across groups
-[@lee1974note, building on the Rao reduction of
-@potthoff1964generalized]. The between-group contrast
-at follow-up from that constrained-slope model is
-algebraically identical to the ANCOVA coefficient on
-group when the pooled within-group slope
-$\hat{\phi} = S_{12}/S_{11}$ equals GLS's $\hat{r}$.
-This equality holds because both quantities are the
-same pooled within-group second-moment ratio.
-Appendix A gives the full derivation. We note that
-this identity concerns the **point estimate only**.
+**Point-estimate identity (exact).** The two
+estimates are equal because $\hat r = \hat\phi$. The
+reason is a factorization of the likelihood. We write
+the joint density of $(Y_{i0}, Y_{i1})$ as the
+marginal density of $Y_{i0}$ times the conditional
+density of $Y_{i1}$ given $Y_{i0}$. The conditional
+factor is exactly the ANCOVA model. Under the
+baseline-constrained mean, the two factors have
+separate parameters. As a result, maximum likelihood
+returns the ANCOVA least-squares fit for $\gamma$ and
+$\phi$. The same holds for REML. The REML correction
+term does not involve the regression slope.
+Appendix A gives the argument. The identity needs
+neither balanced groups nor equal variances. We note
+that it concerns the **point estimate only**.
 
 **Standard errors are not algebraically identical.**
 The ANCOVA model-based SE is a conditional OLS
-quantity computed on $n - 3$ residual degrees of
-freedom from a single fitted regression, whereas the
-`gls` SE is a marginal REML Wald quantity computed
-from the estimated $2 \times 2$ covariance with no
-small-sample denominator correction. The two SEs agree
-asymptotically, since both estimate the same
-asymptotic variance under correct specification, and
-they are numerically close for the sample sizes
-simulated here (Table 1). Nevertheless, they remain
-different finite-sample estimators of variance and are
-not algebraically identical. Condition 1 in the
-Discussion is stated to reflect this distinction.
+quantity on $n - 3$ residual degrees of freedom. The
+`gls` SE, on the other hand, is a marginal REML Wald
+quantity. Appendix A gives both in closed form. Two
+differences matter. First, the `gls` SE treats the
+fitted slope $\hat\phi$ as known. It therefore omits
+the ANCOVA variance term for chance baseline
+imbalance. Second, its residual variance uses the
+divisor $n - 2$ rather than $n - 3$. Together these
+make the `gls` SE smaller on average, by a factor of
+about
+$\{(n-3)/(n-2)\}^{1/2}\{1 + 1/(n-4)\}^{-1/2}$. With
+$n = 60$ subjects this factor is about 0.983. The two
+SEs agree asymptotically. In finite samples the gap
+is small but systematic (Table 1).
 
 ## Setting 2: three-timepoint random slopes
 
-Following @frost2008optimizing, consider three evenly
-spaced measurements at $t = 0, t, 2t$ with a
-**slope-only** random-effects model:
+We follow @frost2008optimizing and consider three
+evenly spaced measurements at $t_j = 0, \delta,
+2\delta$ ($j = 0, 1, 2$). The simulations use
+$\delta = 1$. The model has a **slope-only** random
+effect:
 
 $$
 Y_{ij} | b_i \sim
@@ -518,40 +521,68 @@ t_j + b_i\, t_j,\; \sigma^2\right]
 $$
 
 where $b_i \sim \mathrm{N}(0, \sigma_b^2)$ is a random
-slope and there is no random intercept ($\sigma_a^2 =
+slope. There is no random intercept ($\sigma_a^2 =
 0$, $\sigma_{ab} = 0$). This is a disclosed design
-choice, not the fully general random-intercept-and-slope
-model sometimes written for this setting. Fixing
-$\sigma_a^2 = 0$ isolates the slope-variance ratio
-$\sigma_b / \sigma$ that @frost2008optimizing identify
-as the quantity governing equivalence, without a
-confounding random-intercept component. It also lets
-the fitted random-effects model match the
-data-generating model exactly (`random = ~ 0 + time |
-id`, matching $b_i$ only; see below). An earlier
-version of this simulation generated data under this
-same slope-only DGM but fit a
-random-intercept-and-slope model (`random = ~ time |
-id`), which placed every fit on the boundary of the
-intercept-variance parameter space. That mismatch is
-corrected here.
+choice. It is not the fully general
+random-intercept-and-slope model sometimes written
+for this setting. Fixing $\sigma_a^2 = 0$ isolates the
+slope-variance ratio $\sigma_b / \sigma$, without a
+confounding random-intercept component.
+@frost2008optimizing identify this ratio as the
+quantity that governs efficiency in general designs.
+The choice also lets the fitted random-effects model
+match the data-generating model exactly
+(`random = ~ 0 + time | id`, matching $b_i$ only; see
+below). A fitted random intercept would sit on the
+boundary of its parameter space.
 
-The corresponding fixed-effect analysis considers only
-the change scores $C_{ij} = Y_{ij} - Y_{i(j-1)}$ and
-compares groups via a two-sample test on the mean
-change. The degree of equivalence depends on the ratio
-$\sigma_b / \sigma$. When between-subject variability
-in slopes is large relative to measurement error, the
-random effects model gains appreciable efficiency. On
-the other hand, when this ratio is small, the two
-approaches converge.
+The corresponding fixed-effect analysis uses only the
+change scores $C_{ij} = Y_{ij} - Y_{i(j-1)}$. Each
+subject's summary is the mean of the two change
+scores, $(Y_{i2} - Y_{i0})/2$. The groups are then
+compared with a two-sample test on this summary.
 
-### Extracting the slope contrast from the
-random-slopes model
+**Point-estimate identity (exact).** With equally
+spaced visits, this summary is the subject's own OLS
+slope, in units of $\delta$. The summary-statistic
+and random-slopes estimates are then equal in every
+data set. The reason is a classical result on
+generalized least squares. Every subject has the same
+visit times and complete data. Within each group, the
+random-effect design $t_j$ lies in the span of the
+fixed-effect design. We write $\mathbf V$ for the
+block-diagonal marginal covariance and $\mathbf X$ for
+the stacked fixed-effect design. It is easy to check
+that $\mathbf V \mathbf X = \mathbf X \mathbf M$ for a
+fixed matrix $\mathbf M$. By Zyskind's condition
+[@zyskind1967canonical], GLS then equals OLS for any
+$(\sigma_b, \sigma)$. The OLS group-by-time
+coefficient is the difference in mean per-subject OLS
+slopes. That is exactly the summary-statistic
+estimate. The same argument applies if a random
+intercept is added, since the intercept column also
+lies in the fixed-effect design.
 
-When the random-slopes model is fitted as
-`lme(y ~ time * group, random = ~ 0 + time | id)`,
-the fixed-effect coefficient for `time:group1`
+The standard errors can still differ. Both estimate
+the variance of a per-subject slope,
+$\sigma_b^2 + \sigma^2/(2\delta^2)$. The
+summary-statistic analysis uses the pooled sample
+variance of the slopes on $n - 2$ df. The mixed model
+builds the same quantity from REML variance
+components. As a result, Setting 2 cannot show an
+efficiency gain for the mixed model at any
+$\sigma_b/\sigma$. The simulation serves only to
+describe the SEs, coverage, and power. The gain that
+@frost2008optimizing describe requires a design in
+which the identity fails. Examples are subject-specific
+visit times, missing visits, or unequal spacing with a
+summary other than the OLS slope.
+
+### Extracting the slope contrast from the random-slopes model
+
+Suppose the random-slopes model is fitted as
+`lme(y ~ time * group, random = ~ 0 + time | id)`.
+Then the fixed-effect coefficient for `time:group1`
 directly estimates the treatment effect on the rate
 of change ($\gamma$). The standard error comes from
 the `tTable` element of the model summary.
@@ -564,9 +595,9 @@ $$
 \texttt{"Std.Error"}]
 $$
 
-No contrast computation is needed because the
-interaction term in a two-group, linear-time model
-is itself the treatment-by-slope contrast.
+No contrast computation is needed. The reason is that
+the interaction term in a two-group, linear-time
+model is itself the treatment-by-slope contrast.
 
 ## Simulation procedure
 
@@ -576,8 +607,8 @@ replications of a balanced two-group trial with $n =
 30$ per arm. We vary the correlation structure and
 variance-component ratios across a grid of
 conditions. For each replication, we fit the random
-effects model and its fixed-effect counterpart and
-record:
+effects model and its fixed-effect counterpart. We
+then record:
 
 - Point estimate of the treatment effect
   ($\hat{\gamma}$)
@@ -585,16 +616,27 @@ record:
 - Wald $p$-value
 - 95\% confidence interval coverage
 
-The simulation kernel `sim_prepost()` (Setting 1) and
-`sim_three_tp()` (Setting 2) are defined in
-`R/sim_kernels.R`, sourced in the setup chunk above,
-and covered by unit tests in
-`inst/tinytest/test_sim_kernels.R`. Both functions
-report Wald $z$-based $p$-values and $\pm 1.96$ SE
-confidence intervals for every method. We note that no
-method is thereby compared against another on a
-different reference distribution (see Methods
-"Algebraic equivalence" and Limitations).
+The simulation kernels are `sim_prepost()` (Setting 1)
+and `sim_three_tp()` (Setting 2). Both are defined in
+`R/sim_kernels.R` and sourced in the setup chunk
+above. Unit tests in `inst/tinytest/test_sim_kernels.R`
+cover them. Both functions report Wald $z$-based
+$p$-values and $\pm 1.96$ SE confidence intervals for
+every method. As a result, the main grids compare
+the methods on a common reference distribution.
+
+A Wald $z$ reference is not what an analyst would use
+at small $n$. ANCOVA has an exact $t_{n-3}$ reference.
+MMRM is usually paired with a Kenward-Roger or
+Satterthwaite correction. We therefore ran a separate
+small-sample add-on for Setting 1, using the kernel
+`sim_prepost_inference()`. It fixes $\rho = 0.6$ and
+$\sigma_2 = \sigma_1 = 10$, with $\gamma = 3$. It uses
+$n \in \{10, 15, 30\}$ per arm and 2000 replications
+per arm size. Four procedures are compared: ANCOVA
+with $z$ and with $t_{n-3}$ intervals, the `gls` MMRM
+with $z$ intervals, and the same MMRM fitted by
+`mmrm::mmrm()` with Kenward-Roger SEs and df.
 
 ```{r sim-run-prepost}
 prepost_rds <- file.path(
@@ -639,6 +681,8 @@ if (file.exists(prepost_rds)) {
 ```{r results-prepost}
 # Monte Carlo SE formulas per Morris, White & Crowther (2019)
 # Table 6.
+gamma_true_prepost <- 3
+
 summary_prepost <- sim_results |>
   filter(!is.na(est)) |>
   group_by(rho, sigma_ratio, method) |>
@@ -652,7 +696,9 @@ summary_prepost <- sim_results |>
     mcse_emp_se = emp_se / sqrt(2 * (n_valid - 1)),
     power = mean(pval < 0.05),
     mcse_power = sqrt(power * (1 - power) / n_valid),
-    coverage = mean(ci_lo <= 3 & ci_hi >= 3),
+    coverage = mean(
+      ci_lo <= gamma_true_prepost & ci_hi >= gamma_true_prepost
+    ),
     mcse_coverage = sqrt(coverage * (1 - coverage) / n_valid),
     .groups = "drop"
   )
@@ -711,17 +757,65 @@ kable(tab,
   )
 ```
 
+```{r paired-prepost, include=FALSE}
+paired_prepost <- sim_results |>
+  select(sim, rho, sigma_ratio, method, est, se) |>
+  pivot_wider(
+    names_from = method,
+    values_from = c(est, se)
+  ) |>
+  filter(!is.na(est_MMRM)) |>
+  mutate(
+    gap = abs(est_ANCOVA - est_MMRM),
+    se_ratio = se_MMRM / se_ANCOVA
+  )
+
+paired_summary <- paired_prepost |>
+  group_by(rho, sigma_ratio) |>
+  summarise(
+    mean_ratio = mean(se_ratio),
+    mcse_ratio = sd(se_ratio) / sqrt(n()),
+    .groups = "drop"
+  )
+
+max_rep_gap_s1 <- signif(max(paired_prepost$gap), 2)
+pair_ratio_rng <- sprintf(
+  "%.4f", range(paired_summary$mean_ratio)
+)
+pair_mcse_max <- signif(max(paired_summary$mcse_ratio), 1)
+theory_ratio_s1 <- round(sqrt((57 / 58) / (1 + 1 / 56)), 3)
+
+cov_s1 <- summary_prepost |>
+  select(rho, sigma_ratio, method, coverage) |>
+  pivot_wider(names_from = method, values_from = coverage)
+n_cov_lower <- sum(cov_s1$MMRM < cov_s1$ANCOVA)
+```
+
 Table 1 presents the simulation results for the
-two-timepoint case. Across all nine
-$(\rho, \sigma_2/\sigma_1)$ combinations, the ANCOVA
-and MMRM estimators produce virtually identical mean
-estimates, mean standard errors, empirical standard
-errors, power, and coverage. The maximum discrepancy
-in any metric is attributable to Monte Carlo error.
-This confirms the analytic result. That is, with
-complete data and an unstructured $2 \times 2$
-covariance, MMRM reduces exactly to ANCOVA for the
-treatment effect at follow-up.
+two-timepoint case over all nine
+$(\rho, \sigma_2/\sigma_1)$ combinations. The point
+estimates agree in every replication. The largest
+per-replication difference between the ANCOVA and MMRM
+estimates is `r max_rep_gap_s1`. This reflects
+`gls` optimizer error, not a real difference
+(Appendix A).
+
+The standard errors are a different matter. In every
+scenario the MMRM SE is smaller than the ANCOVA SE. We
+compared the two SEs within each replication. The
+mean paired ratio (MMRM to ANCOVA) lies between
+`r pair_ratio_rng[1]` and `r pair_ratio_rng[2]`
+across the nine scenarios. Its MCSE is at most
+`r pair_mcse_max`. The gap is therefore systematic. It
+is not Monte Carlo error. It matches the value of
+`r theory_ratio_s1` predicted in Methods "Algebraic
+equivalence". The same gap shows in the other
+columns. MMRM coverage is lower than ANCOVA coverage
+in `r n_cov_lower` of nine scenarios, and MMRM
+power is slightly higher. Figure 2 shows the paired
+ratio by scenario. The practical consequences at
+smaller $n$ are taken up in the small-sample add-on
+below.
 
 ```{r fig-scatter, fig.cap="Simulation-by-simulation comparison of treatment effect estimates from ANCOVA and MMRM ($\\rho = 0.6$, $\\sigma_2/\\sigma_1 = 1$). Points on the identity line indicate exact agreement.", fig.width=4.5, fig.height=4}
 scatter_dat <- sim_results |>
@@ -748,29 +842,24 @@ ggplot(scatter_dat, aes(x = ANCOVA, y = MMRM)) +
   coord_equal()
 ```
 
-```{r fig-se-comparison, fig.cap="Standard errors from ANCOVA versus MMRM across all nine scenarios. Identity line shown as dashed.", fig.width=6, fig.height=5}
-se_dat <- sim_results |>
-  filter(!is.na(se)) |>
-  select(sim, method, se, rho, sigma_ratio) |>
-  pivot_wider(names_from = method,
-    values_from = se) |>
+```{r fig-se-comparison, fig.cap="Paired ratio of the MMRM to the ANCOVA standard error in each replication, by scenario. Boxes show the distribution over replications; filled points show the mean. The dashed line marks equality; the dotted line marks the predicted mean ratio of about 0.983.", fig.width=6, fig.height=3.5}
+paired_prepost |>
   mutate(
     scenario = paste0(
-      "rho=", rho,
-      ", ratio=", sigma_ratio
+      "rho=", rho, "\nratio=", sigma_ratio
     )
-  )
-
-ggplot(se_dat, aes(x = ANCOVA, y = MMRM)) +
-  geom_point(shape = 1, size = 0.5, alpha = 0.3) +
-  geom_abline(
-    intercept = 0, slope = 1,
-    linetype = "dashed"
+  ) |>
+  ggplot(aes(x = scenario, y = se_ratio)) +
+  geom_boxplot(outlier.size = 0.3, width = 0.5) +
+  stat_summary(fun = mean, geom = "point", size = 2) +
+  geom_hline(yintercept = 1, linetype = "dashed") +
+  geom_hline(
+    yintercept = theory_ratio_s1,
+    linetype = "dotted"
   ) +
-  facet_wrap(~ scenario, scales = "free") +
   labs(
-    x = "ANCOVA standard error",
-    y = "MMRM standard error"
+    x = NULL,
+    y = "SE ratio (MMRM / ANCOVA)"
   ) +
   theme_minimal(base_size = 8)
 ```
@@ -863,6 +952,13 @@ tab_3tp <- summary_3tp |>
     power_str = paste0(power, " (", mcse_power, ")"),
     coverage_str = paste0(coverage, " (", mcse_coverage, ")")
   ) |>
+  group_by(sigma_b) |>
+  mutate(
+    se_ratio = if_else(
+      row_number() == 1L, as.character(se_ratio), ""
+    )
+  ) |>
+  ungroup() |>
   select(
     `$\\sigma_b$` = sigma_b,
     `$\\sigma_b/\\sigma$` = ratio,
@@ -886,11 +982,16 @@ kable(tab_3tp,
     "designs ($n = 30$ per arm, $\\gamma = 2$,",
     "$\\sigma = 4$, 2000 replications). Monte Carlo",
     "standard errors (MCSE) shown in parentheses.",
-    "Power and coverage were absent from earlier",
-    "versions of this table; both methods now report",
-    "Wald $z$-based $p$-values and $\\pm 1.96$ SE",
-    "confidence intervals for the coverage target",
-    "$\\gamma = 2$. \"N excluded\" is the count of",
+    "Both methods use Wald $z$-based $p$-values and",
+    "$\\pm 1.96$ SE confidence intervals for the",
+    "coverage target $\\gamma = 2$. The two point",
+    "estimates are identical in every replication,",
+    "so the mean estimates and empirical SEs coincide.",
+    "\"SE ratio\" is the ratio of the mean model-based",
+    "SEs (summary statistic / random slopes); it is a",
+    "property of the scenario and is shown once per",
+    "$\\sigma_b$.",
+    "\"N excluded\" is the count of",
     "non-converged \\texttt{lme} fits dropped from the",
     "2000 replications (0 for the \\texttt{lm}-based",
     "summary-statistic method by construction)."
@@ -903,46 +1004,68 @@ kable(tab_3tp,
   )
 ```
 
-Across the entire simulated range of $\sigma_b / \sigma
-\in \{0.125, 0.5, 2\}$, the summary-statistic and
-random-slopes mean SEs are within half a percent of
-each other (SE ratio 0.994 at $\sigma_b/\sigma =
-0.125$, 0.997 at $0.5$, and 1.000 at $2$; Table 2,
-Figure 3). That is, for this matched slope-only design
-(no random intercept; Methods "Setting 2"), the two
-methods do not materially diverge anywhere in the grid
-simulated here, including at the largest
-between-subject slope variance considered. This is a
-substantive, verified finding, and it is not the
-previously drafted claim that the methods "diverge" as
-$\sigma_b / \sigma$ grows. An earlier version of this
-paper asserted a specific numeric crossover threshold,
-"approximately $\sigma_b / \sigma \approx 4$,"
-restated in the same sentence as "$2\sigma / \sigma_b =
-1$" (that is, $\sigma_b/\sigma = 2$), and restated
-again in the Discussion as "below approximately
-0.25." That claim was problematic on two counts: it
-was internally inconsistent, giving three different
-numbers for one quantity, and, at 4, it fell outside
-the grid actually simulated. That threshold rested on a
-data-generating/fitted-model mismatch, a random
-intercept fit against a slope-only DGM (Methods
-"Setting 2"), which manufactured a spurious efficiency
-gap for the random-slopes model by penalizing it with a
-null intercept-variance component. With the mismatch
-corrected, no such gap is observed in this design, and
-we discuss the implication for the qualitative
-@frost2008optimizing threshold in Discussion Condition
-2. This equally-spaced, balanced, no-random-intercept
-design is a special case in which consecutive-difference
-summary statistics and the GLS random-slopes estimator
-appear to coincide in efficiency. We did not verify
-whether this near-equivalence persists under unequal
-spacing, unbalanced designs, or a nonzero random
-intercept, and we flag it as a question for future work
-rather than as a general claim.
+```{r paired-three-tp, include=FALSE}
+paired_3tp <- three_tp_results |>
+  select(sim, sigma_b, ratio, method, est, se) |>
+  pivot_wider(
+    names_from = method,
+    values_from = c(est, se)
+  ) |>
+  filter(!is.na(`est_Random slopes`)) |>
+  mutate(
+    gap = abs(`est_Summary stat` - `est_Random slopes`),
+    se_ratio = `se_Summary stat` / `se_Random slopes`
+  )
 
-```{r fig-ratio, fig.cap="Ratio of standard errors (summary statistic / random slopes) as a function of the between-subject slope SD to residual SD ratio. Values near 1 indicate the two methods are equivalent.", fig.width=5, fig.height=3.5}
+max_rep_gap_s2 <- signif(max(paired_3tp$gap), 2)
+
+paired_3tp_summary <- paired_3tp |>
+  group_by(sigma_b, ratio) |>
+  summarise(
+    mean_ratio = round(mean(se_ratio), 3),
+    mcse_ratio = signif(sd(se_ratio) / sqrt(n()), 1),
+    .groups = "drop"
+  )
+mcse_ratio_max_s2 <- max(paired_3tp_summary$mcse_ratio)
+ratio_s2 <- sprintf("%.3f", paired_3tp_summary$mean_ratio)
+
+est_8 <- summary_3tp |>
+  filter(sigma_b == 8, method == "Summary stat")
+est_8_mean <- round(est_8$mean_est, 3)
+est_8_mcse <- round(est_8$mcse_mean_est, 3)
+est_8_z <- round((2 - est_8$mean_est) / est_8$mcse_mean_est, 1)
+```
+
+We simulated $\sigma_b / \sigma \in \{0.125, 0.5,
+2\}$. As the identity in Methods "Setting 2"
+requires, the two point estimates agree in every
+replication. The largest difference is
+`r max_rep_gap_s2`, which is rounding error. The mean
+estimates and empirical SEs in Table 2 therefore
+coincide.
+
+The model-based SEs differ slightly. The mean paired
+ratio of the summary-statistic SE to the
+random-slopes SE is `r ratio_s2[1]`
+at $\sigma_b/\sigma = 0.125$. It is
+`r ratio_s2[2]` at 0.5 and `r ratio_s2[3]` at 2 (MCSE at
+most `r mcse_ratio_max_s2`; Table 2,
+Figure 3). These small differences come from how the
+two methods estimate the common slope variance. They
+do not reflect a difference in efficiency. We have
+not traced the mechanism in detail. Presumably, when
+$\sigma_b$ is small the REML estimate of $\sigma_b^2$
+is sometimes near zero. The mixed model would then
+lean on the within-subject residual variance.
+
+One entry in Table 2 merits comment. At $\sigma_b = 8$
+the mean estimate is `r est_8_mean` against a true
+value of 2. The MCSE is `r est_8_mcse`, so the
+departure is about `r est_8_z` MCSE. Both estimators
+are unbiased under the model. We read this as Monte
+Carlo noise, which is largest at this $\sigma_b$.
+
+```{r fig-ratio, fig.cap="Ratio of standard errors (summary statistic / random slopes) as a function of the between-subject slope SD to residual SD ratio. Points show the mean and bars the 2.5th and 97.5th percentiles over replications. Values near 1 indicate equal model-based SEs; the point estimates themselves are identical in every replication.", fig.width=5, fig.height=3.5}
 ratio_dat <- three_tp_results |>
   filter(!is.na(se)) |>
   select(sim, method, se, ratio) |>
@@ -985,6 +1108,153 @@ ggplot(ratio_summary,
 
 \FloatBarrier
 
+## Setting 1 add-on: small-sample inference
+
+```{r sim-smalln}
+smalln_rds <- file.path(
+  repo_root, "analysis", "data", "derived_data",
+  "sim_results_prepost_smalln.rds"
+)
+
+if (file.exists(smalln_rds)) {
+  smalln_results <- readRDS(smalln_rds)
+} else {
+  # Fallback; the analysis script reseeds this block itself.
+  RNGkind("L'Ecuyer-CMRG")
+  set.seed(20261117)
+  smalln_results <- map_dfr(
+    c(10, 15, 30),
+    function(n_arm) {
+      sim_prepost_inference(
+        n_per_arm = n_arm,
+        gamma_true = 3,
+        sigma1 = 10,
+        sigma2 = 10,
+        rho = 0.6,
+        n_sims = 2000
+      ) |>
+        mutate(n_per_arm = n_arm)
+    }
+  )
+}
+```
+
+```{r table-smalln}
+summary_smalln <- smalln_results |>
+  filter(!is.na(est)) |>
+  group_by(n_per_arm, method) |>
+  summarise(
+    n_valid = n(),
+    mean_se = mean(se),
+    emp_se = sd(est),
+    mean_df = mean(df),
+    coverage = mean(
+      ci_lo <= gamma_true_prepost & ci_hi >= gamma_true_prepost
+    ),
+    mcse_coverage = sqrt(coverage * (1 - coverage) / n_valid),
+    power = mean(pval < 0.05),
+    mcse_power = sqrt(power * (1 - power) / n_valid),
+    .groups = "drop"
+  ) |>
+  mutate(method = factor(method, levels = c(
+    "ANCOVA (z)", "ANCOVA (t)", "MMRM gls (z)", "MMRM KR (t)"
+  ))) |>
+  arrange(n_per_arm, method)
+
+summary_smalln |>
+  mutate(
+    mean_df = ifelse(is.finite(mean_df),
+      sprintf("%.1f", mean_df), "$\\infty$"),
+    coverage_str = sprintf("%.3f (%.3f)", coverage, mcse_coverage),
+    power_str = sprintf("%.3f (%.3f)", power, mcse_power),
+    n_excluded = 2000L - n_valid
+  ) |>
+  select(
+    `$n$ per arm` = n_per_arm,
+    Method = method,
+    `Mean SE` = mean_se,
+    `Emp. SE` = emp_se,
+    `Mean df` = mean_df,
+    `Coverage (MCSE)` = coverage_str,
+    `Power (MCSE)` = power_str,
+    `N excluded` = n_excluded
+  ) |>
+  kable(
+    format = "latex",
+    booktabs = TRUE,
+    escape = FALSE,
+    digits = 3,
+    caption = paste(
+      "Small-sample inference in the two-timepoint design",
+      "($\\rho = 0.6$, $\\sigma_1 = \\sigma_2 = 10$,",
+      "$\\gamma = 3$, 2000 replications per arm size).",
+      "All four procedures share one point estimate per",
+      "replication; they differ in the SE and the",
+      "reference distribution. KR: Kenward-Roger SE and",
+      "df from \\texttt{mmrm::mmrm()}."
+    ),
+    linesep = ""
+  ) |>
+  kable_styling(
+    latex_options = c("hold_position", "scale_down"),
+    font_size = 8
+  )
+```
+
+```{r smalln-numbers, include=FALSE}
+cov_at <- function(n_arm, m) {
+  summary_smalln |>
+    filter(n_per_arm == n_arm, method == m) |>
+    pull(coverage) |>
+    round(3)
+}
+mcse_cov_10 <- summary_smalln |>
+  filter(n_per_arm == 10) |>
+  pull(mcse_coverage) |>
+  max() |>
+  round(3)
+kr_df_10 <- summary_smalln |>
+  filter(n_per_arm == 10, method == "MMRM KR (t)") |>
+  pull(mean_df) |>
+  round(1)
+kr_ratio_10 <- summary_smalln |>
+  filter(n_per_arm == 10) |>
+  select(method, mean_se) |>
+  pivot_wider(names_from = method, values_from = mean_se)
+kr_ratio_10 <- round(
+  kr_ratio_10$`MMRM KR (t)` / kr_ratio_10$`ANCOVA (t)`, 3
+)
+n_kr_excl <- 6000L - sum(summary_smalln |>
+  filter(method == "MMRM KR (t)") |>
+  pull(n_valid))
+```
+
+Table 3 gives the small-sample results. All four
+procedures share one point estimate in each
+replication, up to optimizer tolerance. Their
+empirical SEs therefore coincide. The ANCOVA $t$
+interval stays close to its nominal level at every
+$n$. Its coverage is `r cov_at(10, "ANCOVA (t)")` at
+10 per arm. The `gls` $z$ interval undercovers, at
+`r cov_at(10, "MMRM gls (z)")` with 10 per arm. The
+Kenward-Roger interval helps but does not close the
+gap. Its coverage is `r cov_at(10, "MMRM KR (t)")` at
+10 per arm (MCSE at most `r mcse_cov_10`).
+
+The SE column shows why. The Kenward-Roger SE is
+essentially the `gls` SE. At 10 per arm it is
+`r kr_ratio_10` times the ANCOVA SE. The
+Kenward-Roger df average about `r kr_df_10`, close to
+$n - 2$. That is, the correction widens the interval
+through the df only. It appears not to restore the
+baseline-imbalance term that the `gls` SE omits
+(Appendix A). The higher power of the MMRM procedures
+in Table 3 reflects this undercoverage. It is not a
+real gain. In all, `r n_kr_excl` of 6,000 `mmrm` fits
+were excluded for non-convergence.
+
+\FloatBarrier
+
 ## Headline findings
 
 ```{r headline-numbers, include=FALSE}
@@ -1002,11 +1272,11 @@ se_ratio_range_s1 <- summary_prepost |>
   mutate(r = MMRM / ANCOVA) |>
   pull(r) |>
   range() |>
-  round(3)
+  sprintf(fmt = "%.3f")
 
 se_ratio_range_s2 <- se_ratios$se_ratio |>
   range() |>
-  round(3)
+  sprintf(fmt = "%.3f")
 
 n_excl_s1_total <- 2000L * 9L -
   sum(summary_prepost |>
@@ -1019,131 +1289,116 @@ n_excl_s2_total <- 2000L * 3L -
     pull(n_valid))
 ```
 
-Across the nine Setting 1 scenarios, the largest
-absolute difference between the ANCOVA and MMRM mean
-point estimates is `r max_est_gap_s1`, and the ratio of
-the MMRM mean SE to the ANCOVA mean SE ranges from
+In Setting 1, the ANCOVA and MMRM point estimates
+agree in every replication, to within
+`r max_rep_gap_s1`. The ratio of the MMRM mean SE to
+the ANCOVA mean SE ranges from
 `r se_ratio_range_s1[1]` to `r se_ratio_range_s1[2]`
-(`r n_excl_s1_total` of 18,000 `gls` fits excluded for
-non-convergence). In Setting 2, the ratio of the
-summary-statistic mean SE to the random-slopes mean SE
-ranges from `r se_ratio_range_s2[1]` (at
-$\sigma_b/\sigma = 0.125$) to `r se_ratio_range_s2[2]`
-(at $\sigma_b/\sigma = 2$). That is, for this
-slope-only, no-random-intercept design, the two methods
-stay within half a percent of each other across the
-whole simulated range rather than diverging
-(`r n_excl_s2_total` of 6,000 `lme` fits excluded for
-non-convergence). These numbers are computed by inline
-R from `summary_prepost` and `summary_3tp` (see Tables
-1 and 2), so that this section cannot desync from the
-underlying simulation output.
+over the nine scenarios. This gap of under 2% is
+systematic and has a known source (Methods "Algebraic
+equivalence"). In all, `r n_excl_s1_total` of 18,000
+`gls` fits were excluded for non-convergence. In
+Setting 2, the summary-statistic and random-slopes
+point estimates also agree in every replication. The
+ratio of their mean SEs ranges from
+`r se_ratio_range_s2[1]` to `r se_ratio_range_s2[2]`.
+In all, `r n_excl_s2_total` of 6,000 `lme` fits were
+excluded for non-convergence. In the small-sample
+add-on, the ANCOVA $t$ interval keeps close to nominal
+coverage down to 10 per arm. The MMRM intervals
+undercover, even with the Kenward-Roger correction.
 
 # Discussion
 
-We may organize the findings around three conditions
-under which random effects models reduce to or closely
-approximate fixed-effect alternatives. The first two
-conditions are established by the simulations in this
-paper. The third is a summary of published results
-(Liang and Zeger 2000; Liu et al. 2009; Lu et al.
-2010) that we did not implement or verify here (see
-"Present study" above and Limitations).
+We may organize the findings around three conditions.
+Under each, a joint or random-effects model reduces to
+a fixed-effect alternative. The first two conditions
+are proved here and confirmed by simulation. The third
+is a summary of published results
+[@liang2000longitudinal; @liu2009baseline;
+@lu2010efficiency]. We did not implement or verify it
+here (see "Present study" above and Limitations).
 
 **Condition 1: unstructured covariance with two
-timepoints.** When MMRM is fit with an unrestricted
-$2 \times 2$ covariance matrix, the treatment effect
+timepoints.** Suppose the joint MMRM is fit with an
+unrestricted $2 \times 2$ covariance matrix and a
+shared baseline mean. Then the treatment effect
 **point estimate** is algebraically identical to the
-ANCOVA estimate (Appendix A). This is not an
-approximation but an exact equivalence, implicit in
-@lee1974note and explicit in @frost2008optimizing
-(Section 2.2). The **standard errors are not**
-algebraically identical. The ANCOVA SE is a conditional
-OLS quantity and the `gls` SE is a marginal REML Wald
-quantity, and the two agree only asymptotically
-(Methods "Algebraic equivalence"). Table 1 shows,
-however, that they are close in practice at $n = 30$
-per arm. The practical implication is that for any
-two-timepoint design with complete data, ANCOVA and
-MMRM give the same point estimate of the treatment
-contrast, and inference from either is adequate at the
-sample sizes simulated here.
+ANCOVA estimate. This holds under both maximum
+likelihood and REML (Appendix A). It is implicit in
+@lee1974note and @frost2008optimizing. The
+**standard errors are not** algebraically identical.
+The `gls` SE is about 1.7% smaller at $n = 30$ per
+arm, and the gap grows as $n$ falls. Table 3 shows
+what this means for inference. The ANCOVA $t$
+interval is close to nominal down to 10 subjects per
+arm. The `gls` Wald interval undercovers, and the
+Kenward-Roger correction only partly repairs it. In a
+two-timepoint design with complete data, we would
+therefore prefer ANCOVA with its $t$ reference. The
+MMRM gives the same estimate but a less reliable
+interval at small $n$.
 
-**Condition 2: equally spaced slope-only designs show
-no material divergence over the simulated range.**
-@frost2008optimizing frame the general case
-qualitatively: the efficiency gain from the
-random-effects model vanishes as $\sigma_b / \sigma \to
-0$ and grows as $\sigma_b / \sigma$ increases, but
-without a single universal numeric threshold. This is
-because the exact relationship depends on the number
-and spacing of timepoints, on $n$, and on whether a
-random intercept is also present. Table 2 gives the
-corresponding numbers for the specific three-timepoint,
-$n = 30$-per-arm, slope-only ($\sigma_a = 0$) design
-simulated here: the ratio of the summary-statistic mean
-SE to the random-slopes mean SE is
-`r se_ratio_range_s2[1]` at $\sigma_b/\sigma = 0.125$,
-essentially unchanged at `r se_ratio_range_s2[2]` at
-$\sigma_b/\sigma = 2$. In other words, for this design
-we do not observe the efficiency gap widening as
-$\sigma_b/\sigma$ grows. The two methods remain within
-half a percent of each other across the whole grid.
-This is a design-specific finding, not evidence against
-the general Frost-Kenward-Fox result. An earlier
-version of this simulation reported a widening gap, but
-that gap traced to a data-generating/fitted-model
-mismatch, a random intercept fit against data simulated
-with no random intercept, which penalized the
-random-slopes model with a spurious null-variance
-boundary estimation problem (Methods "Setting 2"). With
-that mismatch corrected, we find no material divergence
-in this particular equally-spaced, balanced,
-no-random-intercept design. The earlier draft's three
-mutually inconsistent numeric thresholds (4, 2, and
-0.25) for a crossover are withdrawn, and we do not
-replace them with a new universal threshold, since the
-simulated grid did not locate a crossover point to
-report. Whether a nonzero random intercept, unequal
-spacing, or a wider $\sigma_b/\sigma$ range would
-produce the divergence Frost et al. describe in general
-is left to future work (see Future research).
+**Condition 2: equally spaced visits with complete
+data.** Suppose every subject has the same equally
+spaced visits and no missing data. Then the
+per-subject mean-change summary and the random-slopes
+mixed model give the same point estimate. This
+follows from Zyskind's condition for GLS to equal OLS
+[@zyskind1967canonical]. It holds for any
+$\sigma_b/\sigma$, and with or without a random
+intercept. Table 2 confirms it and shows that the
+model-based SEs stay within about half a percent of
+each other. @frost2008optimizing describe an
+efficiency gain for the mixed model that grows with
+$\sigma_b/\sigma$. That gain is real in general. It
+cannot arise in this design, however, because the two
+estimators coincide. It requires a design in which
+the identity fails, such as subject-specific visit
+times or missing visits. We have not simulated such a
+design here (see Future research).
 
 **Condition 3: cLDA with complete data (not simulated
 here).** @liu2009baseline report that the constrained
-longitudinal model produces treatment effect estimates
+longitudinal model gives treatment effect estimates
 effectively identical to ANCOVA when no baseline values
-are missing, with a marginal cLDA advantage emerging
-only with incomplete baselines (1--4\% additional power
-depending on the missingness rate, per
-@lu2010efficiency). We did not implement or simulate a
-cLDA model in this paper. This condition is included
-for completeness of the literature synthesis and rests
+are missing. A cLDA advantage emerges only with
+incomplete baselines. @lu2010efficiency expresses the
+efficiency gain as a function of the proportion of
+missing baselines. We did not implement or simulate a
+cLDA model in this paper. We include this condition
+for completeness of the literature synthesis. It rests
 entirely on the cited published results, not on
 evidence generated here.
 
 These results should not be read as an argument
 against random effects models. The mixed model retains
-genuine advantages when (a) data are incomplete and the
-missing-at-random assumption is plausible, (b) multiple
-post-baseline timepoints carry information about the
-trajectory, or (c) between-subject variability is large
-and the random effects capture meaningful
-heterogeneity. @sullivan2022mmrm demonstrated that MMRM
-with time-by-covariance interactions dominates ANCOVA
-in the presence of dropout, and @wang2024improving
-showed that augmented MMRM can further improve
-robustness.
+genuine advantages in three situations: (a) data are
+incomplete and the missing-at-random assumption is
+plausible; (b) multiple post-baseline timepoints carry
+information about the trajectory; or (c)
+between-subject variability is large and the random
+effects capture meaningful heterogeneity.
+@schuler2022mmrm argued that MMRM needs
+time-by-covariate interactions to keep its advantage
+over complete-case ANCOVA under dropout.
+@wang2024improving showed that a modified MMRM can
+further improve precision.
 
-The practical value of these equivalence results is,
-we believe, pedagogical and communicative. When an
-investigator asks what the MMRM 'is doing,' the analyst
-can respond that in a two-visit design, it is doing
-exactly what ANCOVA does, no more and no less. The
-random effects are not contributing additional
-information. They are merely a different
-parameterization of the same model. This framing makes
-the analysis accessible without sacrificing rigor.
+In our view, the practical value of these equivalence
+results is pedagogical and communicative. An
+investigator may ask what the MMRM 'is doing.' In a
+two-visit design with complete data, the analyst can
+respond that it gives the same estimate as ANCOVA.
+The joint model and the conditional model are two
+parameterizations of the same likelihood for the
+treatment effect. Modeling baseline as an outcome adds
+nothing to the point estimate here. Its value appears
+only when some baseline values are missing. In the three-visit
+design, the random slopes play the same role. They
+change the SE estimate but not the point estimate.
+This framing makes the analysis accessible without
+sacrificing rigor.
 
 ## Limitations
 
@@ -1151,217 +1406,274 @@ Several limitations warrant mention. The simulations
 assumed balanced designs with equal group sizes and no
 missing data. We did not implement or simulate a cLDA
 model in this paper (see "Present study" and Discussion
-Condition 3); the cLDA claims above rest entirely on
-the cited literature. The equivalence results extend
-straightforwardly to unbalanced designs, but they may
-be perturbed by informative missingness, by small
-samples where the Kenward-Roger correction
-[@kenward1997small] matters, or by misspecification of
-the covariance structure. Neither simulation applies a
-Kenward-Roger or Satterthwaite small-sample
-degrees-of-freedom correction. Both methods instead use
-a common Wald $z$-reference (Methods "Algebraic
-equivalence"), which is a disclosed simplification
-rather than the small-sample best practice the paper
-itself cites via @kenward1997small. We did not
-investigate designs with more than two treatment
-groups, where the mapping between MMRM contrasts and
-ANCOVA contrasts is more complex. Setting 2 uses a
-slope-only data-generating model with no random
-intercept (Methods "Setting 2"). A random intercept, if
-present, would be expected to inflate both methods'
-variance similarly and is not expected to change the
-qualitative equivalence pattern, but this has not been
-verified by simulation here.
+Condition 3). The cLDA claims above rest entirely on
+the cited literature. Both point-estimate identities
+hold for unequal group sizes (Appendix A; Methods
+"Setting 2"), although we simulated only equal ones.
+Missing baselines break the Setting 1 identity, and
+missing visits break the Setting 2 identity. Missing
+follow-up values in Setting 1 do not. By the
+factorization of Appendix A, the MMRM estimate then
+equals ANCOVA on the completers. We checked this
+numerically on three data sets. Informative
+missingness and misspecification of the covariance
+structure may also perturb the comparison. The main
+grids use a common Wald $z$-reference for all methods.
+Only the Setting 1 add-on applies the $t$ reference
+and the Kenward-Roger correction [@kenward1997small].
+Setting 2 was not rerun with a small-sample
+correction. We did not investigate designs with more
+than two treatment groups. In such designs the mapping
+between MMRM contrasts and ANCOVA contrasts is more
+complex. Setting 2 uses a slope-only data-generating
+model with no random intercept (Methods "Setting 2").
+A random intercept leaves the point-estimate identity
+intact. We confirmed this numerically on a few data
+sets, but we did not rerun the simulation with one.
 
 # Future research
 
 1. **Implement constrained longitudinal data analysis
    (cLDA).** Setting 3 (cLDA versus longitudinal ANCOVA;
    @liang2000longitudinal, @liu2009baseline) is surveyed
-   in the Introduction and Discussion but not implemented
-   in this paper (Limitations). A DGM with complete and
-   with missing baselines, a fitted cLDA model, and a
-   simulation comparable in structure to Settings 1 and 2
-   would complete the triad promised by this paper's
-   literature review.
+   in the Introduction and Discussion. It is not
+   implemented in this paper (Limitations). Three pieces
+   would complete the triad promised by the literature
+   review. These are a DGM with complete and with
+   missing baselines, a fitted cLDA model, and a
+   simulation comparable in structure to Settings 1
+   and 2.
 
 2. **Extension to multiple post-baseline visits.** The
-   exact equivalence in the two-timepoint case does
-   not hold with three or more visits unless the
-   covariance is unstructured. Characterizing the
-   discrepancy as a function of the number of visits
-   and the covariance structure is of practical
-   interest.
+   factorization of Appendix A extends to three or
+   more visits under three conditions. The data must
+   be complete, the covariance unstructured, and the
+   post-baseline mean saturated in group and visit.
+   The conditional model for the post-baseline visits
+   is then a multivariate regression with the same
+   regressors in each equation. Its GLS fit equals
+   OLS, visit by visit. The MMRM estimate at the final
+   visit then equals the ANCOVA estimate for that
+   visit. We checked this numerically on one
+   three-visit data set. A compound-symmetric
+   covariance broke the identity on the same data. It
+   would be of practical interest to characterize the
+   discrepancy under structured covariances and
+   missing data.
 
-3. **Non-normal outcomes.** The relationship between
-   generalized linear mixed models and marginal (GEE)
-   models for binary and count endpoints involves
-   additional complexities due to the
-   non-collapsibility of odds ratios and rate ratios.
+3. **Non-normal outcomes.** Binary and count endpoints
+   raise the relationship between generalized linear
+   mixed models and marginal (GEE) models. That
+   relationship involves additional complexities. These
+   arise from the non-collapsibility of odds ratios and
+   rate ratios.
 
 4. **Informative missingness.** Under
    missing-not-at-random mechanisms, the equivalence
    between MMRM and ANCOVA breaks down in different
-   ways. Sensitivity analyses comparing the two
-   frameworks under various departure patterns from
-   MAR would be informative.
+   ways. Sensitivity analyses would be informative here.
+   They would compare the two frameworks under various
+   departure patterns from MAR.
 
-5. **Software tools.** An R package providing automatic
-   detection of when MMRM reduces to a simpler
-   model---based on the number of timepoints,
+5. **Software tools.** An R package could detect
+   automatically when MMRM reduces to a simpler model.
+   The detection would use the number of timepoints,
    completeness, and estimated variance-component
-   ratios---would be useful for practitioners.
+   ratios. Such a tool would be useful for
+   practitioners.
 
-6. **Pedagogical materials.** Translating these
-   equivalence results into visual, non-technical
-   explanations for clinical collaborators remains an
-   open and important communication challenge.
+6. **Pedagogical materials.** These equivalence results
+   could be translated into visual, non-technical
+   explanations for clinical collaborators. This remains
+   an open and important communication challenge.
 
-7. **Small-sample degrees-of-freedom correction.** Refit
-   Setting 1 and Setting 2 with a Kenward-Roger or
-   Satterthwaite denominator-degrees-of-freedom
-   correction [@kenward1997small] in place of the common
-   Wald $z$-reference used here, and quantify how much
-   the power and coverage comparison changes.
+7. **Small-sample correction in Setting 2 and designs
+   where the identities fail.** The Setting 1 add-on
+   applies the Kenward-Roger correction
+   [@kenward1997small]. Setting 2 still uses the
+   Wald $z$-reference. A useful next step would rerun
+   it with a Kenward-Roger or Satterthwaite
+   correction. It would also add designs with missing
+   visits or subject-specific visit times. In those
+   designs the mixed model can gain efficiency, and
+   the ratio $\sigma_b/\sigma$ should matter.
 
-# Appendix A: Proof of point-estimate equivalence
-(Setting 1)
+# Appendix A: Proof of point-estimate equivalence (Setting 1)
 
-We consider the balanced two-timepoint model of
-Methods "Setting 1" with $n_0 = n_1 = n/2$ subjects per
-group and complete data. Write the within-group sample
-moments $\bar{Y}_{gj}$ (mean at time $j$, group $g$),
-$S_{11}$ (pooled within-group variance of $Y_{i0}$),
-and $S_{12}$ (pooled within-group covariance of
-$Y_{i0}, Y_{i1}$).
+We consider the two-timepoint model of Methods
+"Setting 1" with complete data. The group sizes $n_0$
+and $n_1$ need not be equal, and $n = n_0 + n_1$. We
+write $\bar{Y}_{gj}$ for the sample mean in group $g$
+at time $j$. The follow-up and baseline group
+differences are $d_1 = \bar{Y}_{11} - \bar{Y}_{01}$
+and $d_0 = \bar{Y}_{10} - \bar{Y}_{00}$. Let $S_{11}$
+be the pooled within-group sum of squares of
+$Y_{i0}$. Let $S_{12}$ be the pooled within-group sum
+of cross-products of $Y_{i0}$ and $Y_{i1}$.
 
-**ANCOVA.** The OLS fit of $Y_{i1}$ on an intercept,
-group indicator $g_i$, and $Y_{i0}$ has, by the
-Frisch-Waugh-Lovell theorem, a group coefficient equal to
-the group effect after partialling out $Y_{i0}$:
+**ANCOVA.** Consider the OLS fit of $Y_{i1}$ on an
+intercept, the group indicator $g_i$, and $Y_{i0}$. By
+the Frisch-Waugh-Lovell theorem, its group coefficient
+is
 $$
-\hat{\gamma}_{\mathrm{ANCOVA}} =
-(\bar{Y}_{11} - \bar{Y}_{01}) -
-\hat{\phi}\,(\bar{Y}_{10} - \bar{Y}_{00}), \qquad
-\hat{\phi} = S_{12} / S_{11}.
+\hat{\gamma}_{\mathrm{ANCOVA}} = d_1 - \hat{\phi}\,d_0,
+\qquad \hat{\phi} = S_{12} / S_{11}.
 $$
+Its residual sum of squares is $S_{22\cdot1}$.
 
-**MMRM, baseline-constrained specification.** We fit an
-unstructured $2 \times 2$ working covariance
-$\hat{\mathbf\Sigma}$, common to both groups, with mean
-structure $\eta_j + \gamma_{\mathrm{MMRM}}\,
-\mathrm{grp\_post}_i$ (Methods "MMRM model"). Here the
-baseline mean $\eta_0$ is shared by both groups, and
-only the follow-up mean depends on group. The GLS
-normal equations for this three-parameter model
-$(\eta_0, \eta_1, \gamma_{\mathrm{MMRM}})$ can be
-solved in closed form because $\hat{\mathbf\Sigma}$ is
-common to both groups. Profiling out $\eta_0$ and
-$\eta_1$, which are identified by the pooled,
-group-averaged baseline and follow-up means, leaves a
-single equation for $\gamma_{\mathrm{MMRM}}$ that is the
-GLS analogue of a within-group-centered regression of
-$Y_{i1}$ on $Y_{i0}$, giving
+**Factorization.** The baseline-constrained MMRM has
+mean $\eta_0$ at baseline and $\eta_1 + \gamma g_i$ at
+follow-up. Its covariance $\mathbf{\Sigma}$ is
+unstructured. We write the bivariate normal density
+as a product. In symbols,
 $$
-\hat{\gamma}_{\mathrm{MMRM}} =
-(\bar{Y}_{11} - \bar{Y}_{01}) -
-\hat{r}\,(\bar{Y}_{10} - \bar{Y}_{00}), \qquad
-\hat{r} = \hat\sigma_{12} / \hat\sigma_1^2,
+f(y_{i0}, y_{i1}) =
+f(y_{i0};\, \eta_0, \sigma_1^2)\;
+f(y_{i1} \mid y_{i0};\,
+\alpha + \gamma g_i + \phi y_{i0},\,
+\sigma_\epsilon^2),
 $$
-the Rao reduction of the Potthoff-Roy growth-curve model
-[@potthoff1964generalized] applied to two timepoints
-[@lee1974note]. **This closed form requires the
-baseline-constrained mean structure.** If instead each
-of the four time-by-group cells is given its own free
-mean (the unconstrained "cell-means" alternative in
-Methods "MMRM model"), the GLS normal equations decouple
-completely by group, since each group's two cell means
-are identified from that group's data alone. The GLS
-solution for every cell mean then reduces to the
-corresponding sample mean *regardless of*
-$\hat{\mathbf\Sigma}$, a standard result for saturated
-multivariate-normal mean estimation. That is, feasible
-GLS equals OLS when, as here, the regressor sets are
-identical across the "equations" being stacked, per the
-Zellner SUR reduction. The unconstrained follow-up
-contrast $\hat\mu_{11} - \hat\mu_{10}$ is then simply
-$\bar{Y}_{11} - \bar{Y}_{01}$, the raw unadjusted
-difference, with no $\hat r$ term at all. We verified
-numerically that this quantity does not match
-$\hat{\gamma}_{\mathrm{ANCOVA}}$ except under baseline
-balance (see roxygen documentation for `sim_prepost()`
-and `inst/tinytest/test_sim_kernels.R`).
+where $\phi = \sigma_{12}/\sigma_1^2$,
+$\alpha = \eta_1 - \phi\,\eta_0$, and
+$\sigma_\epsilon^2 = \sigma_2^2 - \sigma_{12}^2 /
+\sigma_1^2$. The map from $(\eta_0, \eta_1, \gamma,
+\mathbf{\Sigma})$ to $(\eta_0, \sigma_1^2)$ and
+$(\alpha, \gamma, \phi, \sigma_\epsilon^2)$ is one to
+one. The two blocks also vary independently. Hence
+the log-likelihood is a sum of two terms with no
+shared parameter. The second term is the normal linear
+model of ANCOVA. Its maximum over
+$(\alpha, \gamma, \phi)$ is the OLS fit. That is, the
+ML estimate of $\gamma$ equals
+$\hat{\gamma}_{\mathrm{ANCOVA}}$ exactly, and the ML
+estimate of $\phi$ equals $\hat\phi$. The argument
+does not use balance or equal variances. It does use
+the shared baseline mean.
 
-**Identity (baseline-constrained case).** The pooled
-within-group covariance estimator used by `gls` with
-`weights = varIdent(...)` and `correlation =
-corSymm(...)` estimates $\hat\sigma_{12}$ and
-$\hat\sigma_1^2$ from the pooled within-group residuals
-about the (shared) baseline mean and the group-specific
-follow-up means. These are numerically the same pooled
-sums of squares and cross-products that define $S_{12}$
-and $S_{11}$ in the ANCOVA slope. Hence $\hat{r} =
-\hat\phi$, and $\hat{\gamma}_{\mathrm{MMRM}} =
-\hat{\gamma}_{\mathrm{ANCOVA}}$ exactly (up to `gls`
-numerical optimizer tolerance, empirically below
-$10^{-3}$ in the simulations reported here), for
-complete, balanced or unbalanced, two-timepoint data,
-provided the baseline-constrained mean structure above
-is used. We note that this identity concerns the point
-estimate only; see Methods "Algebraic equivalence" for
-why the two methods' standard errors are not
-algebraically identical despite this.
+**REML.** The restricted log-likelihood adds
+$-\frac{1}{2}\log\det(\mathbf{X}'\mathbf{V}^{-1}
+\mathbf{X})$ to the profile log-likelihood. We change
+the mean parameters from $(\eta_0, \eta_1, \gamma)$ to
+$(\eta_0, \alpha, \gamma)$. This linear change has
+unit Jacobian, so the determinant is unchanged. In the
+new parameters, $\mathbf{X}'\mathbf{V}^{-1}\mathbf{X}$
+is block diagonal. Its determinant is
+$(n/\sigma_1^2)\,\sigma_\epsilon^{-4}
+\det(\mathbf{X}_c'\mathbf{X}_c)$, where
+$\mathbf{X}_c$ has columns $1$ and $g_i$. This does
+not involve $\phi$. As a result, the REML estimate of
+$\phi$ also minimizes the ANCOVA residual sum of
+squares. The REML estimate of $\gamma$ is again
+$\hat{\gamma}_{\mathrm{ANCOVA}}$. Only the variance
+estimates differ. ML gives $\hat\sigma_\epsilon^2 =
+S_{22\cdot1}/n$, and REML gives $S_{22\cdot1}/(n-2)$.
+
+We checked both results numerically. We built one data
+set with a deliberate baseline imbalance. We then
+maximized the ML and the REML criteria directly, with
+tight tolerances. In both cases the fitted $\phi$
+agreed with $\hat\phi$ to within $10^{-8}$. The two
+criteria also took the same value at $\phi = \hat\phi$
+as at their numerical maximum.
+
+**Standard errors.** The `gls` model-based variance of
+$\hat\gamma$ is the $\gamma$ element of
+$(\mathbf{X}'\hat{\mathbf{V}}^{-1}\mathbf{X})^{-1}$.
+In the new parameters this element is
+$\hat\sigma_\epsilon^2\, c$, with
+$c = 1/n_0 + 1/n_1$. The ANCOVA variance is
+$$
+\widehat{\mathrm{Var}}(\hat{\gamma}_{\mathrm{ANCOVA}})
+= \frac{S_{22\cdot1}}{n-3}
+\left(c + \frac{d_0^2}{S_{11}}\right).
+$$
+The term $d_0^2/S_{11}$ reflects the estimation of
+$\phi$. The `gls` variance treats $\phi$ as known and
+omits it. Under the model, $d_0$ and $S_{11}$ are
+independent, and $E(d_0^2/S_{11}) = c/(n-4)$. Hence
+the ratio of the REML SE to the ANCOVA SE is about
+$\{(n-3)/(n-2)\}^{1/2}\{1+1/(n-4)\}^{-1/2}$. We
+checked both closed forms against `lm` and `gls`
+output on the imbalanced data set. They agreed to
+seven significant digits.
+
+**Numerical tolerance.** In the simulation output,
+the ANCOVA and `gls` estimates differ by at most about
+$10^{-4}$ in any replication. These differences are
+`gls` optimizer error. They occur alike under REML
+and ML, and tighter `gls` tolerances do not reliably
+remove them. Direct maximization of either criterion
+agrees with ANCOVA to within $10^{-8}$, as noted
+above.
+
+**The cell-means specification.** Suppose instead that
+each of the four time-by-group cells has its own free
+mean. The follow-up contrast is then no longer a
+parameter of the conditional factor above. For a
+saturated mean model, GLS returns the sample means
+for any covariance. This is a standard result for
+seemingly unrelated regressions with identical
+regressors. The follow-up contrast is then the raw
+difference $d_1$, with no adjustment for $d_0$. It
+equals the ANCOVA estimate only when $d_0 = 0$.
 
 # Reproducibility and computational details
 
 We begin with the code organization. All simulation
-code lives in `R/sim_kernels.R` (`sim_prepost()` for
-Setting 1, `sim_three_tp()` for Setting 2), covered by
-unit tests in `inst/tinytest/test_sim_kernels.R`. Both
-settings use $n_{\mathrm{sims}} = 2000$ replications
-per scenario, generated by
-`analysis/scripts/run_simulations.R`, which pins
-`RNGkind("L'Ecuyer-CMRG")` and sets a single seed
-(`set.seed(20260417)`) once before either simulation
-grid runs. The two simulation kernels do not call
-`set.seed()` internally. Simulation output is saved to
-`analysis/data/derived_data/sim_results_prepost.rds`
-and `sim_results_three_tp.rds`. This document loads
-those files directly rather than re-running the
-simulations at knit time, so the reported numbers are a
-deterministic function of the committed `.rds` output.
-To regenerate that output from scratch:
+code lives in `R/sim_kernels.R`. The kernels are
+`sim_prepost()` and `sim_prepost_inference()` for
+Setting 1 and `sim_three_tp()` for Setting 2. Unit
+tests in `inst/tinytest/test_sim_kernels.R` cover
+this code. All grids use $n_{\mathrm{sims}} = 2000$
+replications per scenario. The script
+`analysis/scripts/run_simulations.R` generates them.
+It pins `RNGkind("L'Ecuyer-CMRG")` and sets a single
+seed (`set.seed(20260417)`) once, before the Setting 1
+and Setting 2 grids run in that order. The
+small-sample add-on runs last, with its own seed
+(`set.seed(20261117)`). The kernels do not call
+`set.seed()` internally. Simulation output is saved
+in `analysis/data/derived_data/` as
+`sim_results_prepost.rds`, `sim_results_three_tp.rds`,
+and `sim_results_prepost_smalln.rds`. This document
+loads those files directly. It does not re-run the
+simulations at knit time. As a result, the reported
+numbers are a deterministic function of the committed
+`.rds` output. To regenerate that output from scratch:
 
 ```
 Rscript analysis/scripts/run_simulations.R
 ```
 
+The environment variable `MMRMLM_SETTINGS` (default
+`1,2,smalln`) selects which blocks to run. Setting 2
+reproduces the shipped output only when Setting 1 runs
+first in the same session, since they share one random
+number stream.
+
 The compendium provides a `Dockerfile` and `renv.lock`
 for a fully pinned R and package environment. The
 simulations reported here were run in the host R
-session (R version and package versions in
-`renv.lock`) rather than inside the container, so exact
-runtime reproduction should use `renv::restore()` or
-the container build. On non-convergence handling: `gls()`
-(Setting 1) and `lme()` (Setting 2) fits that error are
-dropped via `tryCatch()` and excluded from that
-scenario's summary statistics. The excluded count per
-scenario is reported as "N excluded" in Tables 1 and 2
-rather than silently absorbed.
+session, not inside the container, and the host
+package versions were not recorded at run time. The
+lockfile pins R 4.6.0 and `nlme` 3.1-169 but does not
+yet include `mmrm`, which produced Table 3. Exact
+runtime reproduction therefore requires adding `mmrm`
+to `renv.lock` and rerunning the script inside the
+container.
 
-This reproducibility statement supersedes an earlier,
-now-removed "Morris et al. (2019) ADEMP Compliance"
-section that had drifted out of sync with the code it
-described. It referenced per-function `seed =`
-arguments and missing MCSE columns that no longer match
-the current simulation kernels. The original audit
-remains available at `docs/morris-audit-2026-04-17.md`
-for historical reference. Its two outstanding
-recommendations not yet fully addressed are, first,
-storing per-replication RNG state, which we did not
-implement, and, second, deriving $n_{\mathrm{sims}}$
-formally from a target MCSE rather than using the
-Morris Table 6 rule of thumb cited in Methods.
+We now turn to non-convergence. Any `gls()`, `mmrm()`
+(Setting 1) or `lme()` (Setting 2) fit that errors is
+dropped via `tryCatch()`. It is excluded from that
+scenario's summary statistics. The excluded count per
+scenario is reported as "N excluded" in Tables 1 to 3.
+It is not silently absorbed.
+
+Two departures from the recommendations of
+@morris2019using should be noted. First, we do not
+store the random number state for each replication.
+Second, we did not derive $n_{\mathrm{sims}}$
+formally from a target MCSE. We instead use the
+coverage rule of thumb cited in Methods.
 
 # References

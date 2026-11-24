@@ -36,7 +36,15 @@ n_sims <- as.integer(
 )
 cat("Running simulations with n_sims =", n_sims, "\n")
 
+# Which blocks to run. Settings 1 and 2 share one RNG stream, so
+# Setting 2 reproduces the shipped output only when Setting 1 runs
+# first in the same session. The small-sample block reseeds itself.
+settings <- strsplit(
+  Sys.getenv("MMRMLM_SETTINGS", unset = "1,2,smalln"), ","
+)[[1]]
+
 # ---- Setting 1: two-timepoint ANCOVA vs MMRM -------------------
+if ("1" %in% settings) {
 t0 <- Sys.time()
 scenarios <- expand_grid(
   rho = c(0.3, 0.6, 0.9),
@@ -69,8 +77,10 @@ saveRDS(
   sim_results,
   file.path(out_dir, "sim_results_prepost.rds")
 )
+}
 
 # ---- Setting 2: three-timepoint summary stat vs random slopes --
+if ("2" %in% settings) {
 t0 <- Sys.time()
 three_tp_results <- map_dfr(
   c(0.5, 2, 8),
@@ -97,6 +107,52 @@ cat(
 saveRDS(
   three_tp_results,
   file.path(out_dir, "sim_results_three_tp.rds")
+)
+}
+
+# ---- Setting 1 add-on: small-sample inference ------------------
+# Added after the shipped Setting 1 and 2 output was generated. It
+# has its own seed, so it neither disturbs nor depends on the
+# stream used above.
+if ("smalln" %in% settings) {
+  RNGkind("L'Ecuyer-CMRG")
+  set.seed(20261117)
+  t0 <- Sys.time()
+  smalln_results <- map_dfr(
+    c(10, 15, 30),
+    function(n_arm) {
+      sim_prepost_inference(
+        n_per_arm = n_arm,
+        gamma_true = 3,
+        sigma1 = 10,
+        sigma2 = 10,
+        rho = 0.6,
+        n_sims = n_sims
+      ) |>
+        mutate(n_per_arm = n_arm)
+    }
+  )
+  cat(
+    "Small-sample block complete:",
+    round(as.numeric(Sys.time() - t0, units = "secs"), 1),
+    "sec\n"
+  )
+  saveRDS(
+    smalln_results,
+    file.path(out_dir, "sim_results_prepost_smalln.rds")
+  )
+}
+
+# Record the session that produced the .rds output, so the
+# manuscript can cite the actual R and package versions used.
+writeLines(
+  c(
+    paste("Run finished:", format(Sys.time(), usetz = TRUE)),
+    paste("Blocks run:", paste(settings, collapse = ",")),
+    paste("n_sims:", n_sims),
+    capture.output(sessionInfo())
+  ),
+  file.path(out_dir, "sim_session_info.txt")
 )
 
 cat("Saved to", out_dir, "\n")

@@ -130,6 +130,112 @@ sim_prepost <- function(n_per_arm, gamma_true,
     )
 }
 
+#' Simulate small-sample inference for the two-timepoint design
+#'
+#' Generates `n_sims` replications of the Setting 1 pre-post design
+#' and compares four inference procedures for the same treatment
+#' effect: ANCOVA with a Wald z reference, ANCOVA with its exact
+#' t reference on `n - 3` df, the baseline-constrained `gls` MMRM
+#' with a Wald z reference, and the same MMRM fitted by
+#' `mmrm::mmrm()` with Kenward-Roger standard errors and degrees of
+#' freedom. The point estimates of all four agree up to optimizer
+#' tolerance (report.Rmd Appendix A); only the standard error and
+#' the reference distribution differ.
+#'
+#' The function does not call `set.seed()`; the caller sets the
+#' seed once. The `mmrm` arm is skipped (rows contain `NA`) if the
+#' `mmrm` package is not installed.
+#'
+#' @param n_per_arm Integer. Sample size per treatment arm.
+#' @param gamma_true Numeric. True treatment effect at follow-up.
+#' @param sigma1 Numeric. Baseline SD.
+#' @param sigma2 Numeric. Follow-up SD.
+#' @param rho Numeric. Baseline-follow-up correlation.
+#' @param n_sims Integer. Number of Monte Carlo replications.
+#'
+#' @return A tibble with one row per (method, replication) and
+#'   columns `sim`, `method`, `est`, `se`, `df`, `pval`, `ci_lo`,
+#'   `ci_hi`. `df` is `Inf` for the Wald z methods.
+sim_prepost_inference <- function(n_per_arm, gamma_true,
+                                  sigma1, sigma2, rho,
+                                  n_sims = 2000) {
+  sigma12 <- rho * sigma1 * sigma2
+  chol_l <- chol(matrix(
+    c(sigma1^2, sigma12, sigma12, sigma2^2),
+    nrow = 2
+  ))
+  n <- 2 * n_per_arm
+  g <- rep(0:1, each = n_per_arm)
+  has_mmrm <- requireNamespace("mmrm", quietly = TRUE)
+  methods <- c("ANCOVA (z)", "ANCOVA (t)", "MMRM gls (z)",
+    "MMRM KR (t)")
+  est <- se <- df <- matrix(NA_real_, n_sims, 4,
+    dimnames = list(NULL, methods))
+
+  for (s in seq_len(n_sims)) {
+    z_mat <- matrix(rnorm(n * 2), ncol = 2) %*% chol_l
+    y0 <- 50 + z_mat[, 1]
+    y1 <- 50 + gamma_true * g + z_mat[, 2]
+
+    cf_a <- summary(lm(y1 ~ factor(g) + y0))$coefficients
+    est[s, 1:2] <- cf_a[2, 1]
+    se[s, 1:2] <- cf_a[2, 2]
+    df[s, 1:2] <- c(Inf, n - 3)
+
+    dat <- data.frame(
+      id = factor(rep(seq_len(n), 2)),
+      time_f = factor(rep(c(0, 1), each = n)),
+      group = rep(g, 2),
+      y = c(y0, y1)
+    )
+    dat$grp_post <- dat$group * (dat$time_f == "1")
+
+    fit_m <- tryCatch(
+      gls(y ~ time_f + grp_post,
+        data = dat,
+        correlation = corSymm(form = ~ 1 | id),
+        weights = varIdent(form = ~ 1 | time_f)
+      ),
+      error = function(e) NULL
+    )
+    if (!is.null(fit_m)) {
+      cf_m <- summary(fit_m)$tTable
+      est[s, 3] <- cf_m["grp_post", "Value"]
+      se[s, 3] <- cf_m["grp_post", "Std.Error"]
+      df[s, 3] <- Inf
+    }
+
+    if (has_mmrm) {
+      fit_k <- tryCatch(
+        mmrm::mmrm(y ~ time_f + grp_post + us(time_f | id),
+          data = dat, method = "Kenward-Roger"),
+        error = function(e) NULL
+      )
+      if (!is.null(fit_k)) {
+        cf_k <- summary(fit_k)$coefficients
+        est[s, 4] <- cf_k["grp_post", "Estimate"]
+        se[s, 4] <- cf_k["grp_post", "Std. Error"]
+        df[s, 4] <- cf_k["grp_post", "df"]
+      }
+    }
+  }
+
+  tibble::tibble(
+    sim = rep(seq_len(n_sims), 4),
+    method = rep(methods, each = n_sims),
+    est = as.vector(est),
+    se = as.vector(se),
+    df = as.vector(df)
+  ) |>
+    dplyr::mutate(
+      crit = stats::qt(0.975, df),
+      pval = 2 * stats::pt(-abs(est / se), df),
+      ci_lo = est - crit * se,
+      ci_hi = est + crit * se
+    ) |>
+    dplyr::select(-crit)
+}
+
 #' Simulate the three-timepoint summary-statistic vs random-slopes
 #' comparison
 #'

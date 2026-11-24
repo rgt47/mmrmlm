@@ -48,6 +48,43 @@
   doi = {10.1093/biomet/61.2.349}
 }
 
+@article{zyskind1967canonical,
+  title = {On Canonical Forms, Non-Negative Covariance
+    Matrices and Best and Simple Least Squares Linear
+    Estimators in Linear Models},
+  author = {Zyskind, George},
+  year = {1967},
+  journal = {The Annals of Mathematical Statistics},
+  volume = {38},
+  number = {4},
+  pages = {1092--1109},
+  doi = {10.1214/aoms/1177698779}
+}
+
+@article{crager1987analysis,
+  title = {Analysis of Covariance in Parallel-Group Clinical
+    Trials with Pretreatment Baselines},
+  author = {Crager, Michael R.},
+  year = {1987},
+  journal = {Biometrics},
+  volume = {43},
+  number = {4},
+  pages = {895--901},
+  doi = {10.2307/2531543}
+}
+
+@article{yang2001efficiency,
+  title = {Efficiency Study of Estimators for a Treatment
+    Effect in a Pretest-Posttest Trial},
+  author = {Yang, Li and Tsiatis, Anastasios A.},
+  year = {2001},
+  journal = {The American Statistician},
+  volume = {55},
+  number = {4},
+  pages = {314--321},
+  doi = {10.1198/000313001753272466}
+}
+
 % ============================================================
 % Extensions and follow-up work
 % ============================================================
@@ -96,7 +133,8 @@
 @article{lu2009sample,
   title = {Sample Size Determination for Constrained
     Longitudinal Data Analysis},
-  author = {Lu, Kaifeng and Luo, Xiaoming and Chen, Pi-Yun},
+  author = {Lu, Kaifeng and Mehrotra, Devan V. and
+    Liu, Guanghan},
   year = {2009},
   journal = {Statistics in Medicine},
   volume = {28},
@@ -146,33 +184,29 @@
   doi = {10.1002/(SICI)1097-0258(20000330)19:6<861::AID-SIM407>3.0.CO;2-F}
 }
 
-@article{sullivan2022mmrm,
+@article{schuler2022mmrm,
   title = {Mixed Models for Repeated Measures Should Include
     Time-by-Covariate Interactions to Assure Power Gains
     and Robustness Against Dropout Bias Relative to
     Complete-Case {ANCOVA}},
-  author = {Sullivan, Thomas R. and White, Ian R. and
-    Engel, Lena and Skrobanski, Hanna and
-    Carpenter, James R.},
+  author = {Schuler, Alejandro},
   year = {2022},
-  journal = {Statistics in Medicine},
-  volume = {41},
-  number = {6},
-  pages = {1078--1098},
-  doi = {10.1002/sim.9256}
+  journal = {Therapeutic Innovation \& Regulatory Science},
+  volume = {56},
+  number = {1},
+  pages = {145--154},
+  doi = {10.1007/s43441-021-00348-y}
 }
 
 @article{wang2024improving,
   title = {Improving the Mixed Model for Repeated Measures
     to Robustly Increase Precision in Randomized Trials},
-  author = {Wang, Bingkai and Susukida, Ryoko and
-    Mojtabai, Ramin and Amin-Esmaeili, Masoumeh and
-    Rosenblum, Michael},
+  author = {Wang, Bingkai and Du, Yu},
   year = {2024},
   journal = {The International Journal of Biostatistics},
   volume = {20},
-  number = {1},
-  pages = {171--190},
+  number = {2},
+  pages = {585--598},
   doi = {10.1515/ijb-2022-0101}
 }
 
@@ -200,14 +234,14 @@
   volume = {35},
   number = {4},
   pages = {1215--1225},
-  doi = {10.1177/009286150103500421}
+  doi = {10.1177/009286150103500418}
 }
 
 @article{mallinckrodt2008recommendations,
   title = {Recommendations for the Primary Analysis of
     Continuous Endpoints in Longitudinal Clinical Trials},
   author = {Mallinckrodt, Craig H. and Lane, Peter W. and
-    Schnell, Dan and others},
+    Schnell, Dan and Peng, Yahong and Mancuso, James P.},
   year = {2008},
   journal = {Drug Information Journal},
   volume = {42},
@@ -260,6 +294,18 @@
   doi = {10.1136/bmjopen-2016-013096}
 }
 
+@article{twisk2018different,
+  title = {Different Ways to Estimate Treatment Effects in
+    Randomised Controlled Trials},
+  author = {Twisk, J. and Bosman, L. and Hoekstra, T. and
+    Rijnhart, J. and Welten, M. and Heymans, M.},
+  year = {2018},
+  journal = {Contemporary Clinical Trials Communications},
+  volume = {10},
+  pages = {80--85},
+  doi = {10.1016/j.conctc.2018.03.008}
+}
+
 % ============================================================
 % Software and textbooks
 % ============================================================
@@ -304,4 +350,24 @@
   pages = {2074--2102},
   year = {2019},
   doi = {10.1002/sim.8086}
+}
+
+@misc{ich2019e9r1,
+  title = {{ICH} {E9(R1)} Addendum on Estimands and Sensitivity
+    Analysis in Clinical Trials to the Guideline on
+    Statistical Principles for Clinical Trials},
+  author = {{International Council for Harmonisation}},
+  year = {2019},
+  note = {Step 4 guideline, adopted 20 November 2019}
+}
+
+@manual{sabanesbove2026mmrm,
+  title = {mmrm: Mixed Models for Repeated Measures},
+  author = {{Saban\'es Bov\'e}, Daniel and Li, Liming and
+    Dedic, Julia and Kelkhoff, Doug and Kunzmann, Kevin and
+    others},
+  year = {2026},
+  note = {R package version 0.3.19},
+  url = {https://CRAN.R-project.org/package=mmrm},
+  doi = {10.32614/CRAN.package.mmrm}
 }

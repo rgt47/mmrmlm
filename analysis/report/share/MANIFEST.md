@@ -6,3 +6,4 @@
 |---|---|---|---|
 | `report-2026-08-15-1301-e768e47-wip.pdf` | `~/prj/res/18-mmrm-vs-lm-simple/mmrmlm/analysis/report/report.Rmd` | `e768e47-wip` | 2026-08-15 13:01 PDT |
 | `report-2026-08-20-1351-a2220a1-wip.pdf` | `~/prj/res/18-mmrm-vs-lm-simple/mmrmlm/analysis/report/report.Rmd` | `a2220a1-wip` | 2026-08-20 13:51 PDT |
+| `report-2026-11-23-1250-ca1826f-wip.pdf` | `~/prj/res/18-mmrm-vs-lm-simple/mmrmlm/analysis/report/report.Rmd` | `ca1826f-wip` | 2026-11-23 12:50 PST |
